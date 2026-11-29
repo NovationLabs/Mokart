@@ -17,7 +17,7 @@ else
   exit 1
 fi
 
-if [ "${1:-}" = "--images" ]; then
+if [[ "${1:-}" = "--images" ]]; then
   echec=0
   for service in api ai-backend ai-front; do
     fichier="$service/Dockerfile"
