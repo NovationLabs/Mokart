@@ -14,7 +14,7 @@ export PATH="$OUTILS:$PATH"
 
 installer() {
   local nom="$1" url="$2" sha="$3"
-  if [ -x "$OUTILS/$nom" ]; then
+  if [[ -x "$OUTILS/$nom" ]]; then
     return 0
   fi
   local archive
