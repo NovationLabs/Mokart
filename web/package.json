@@ -39,7 +39,7 @@
     "autoprefixer": "^10.4.14",
     "lucide-react": "^1.70.0",
     "postcss": "^8.4.21",
-    "tailwindcss": "^3.4.19"
+    "tailwindcss": "^4.3.5"
   },
   "overrides": {
     "websocket-driver": "0.8.3"
