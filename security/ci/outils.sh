@@ -34,7 +34,7 @@ installer_trivy() {
 }
 
 resume() {
-  if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+  if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
     printf '%s\n' "$@" "" >> "$GITHUB_STEP_SUMMARY"
   fi
 }
