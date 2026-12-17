@@ -6,4 +6,5 @@ __pycache__
 coverage.xml
 junit.xml
 requirements-test.txt
+requirements-test.lock
 tests
