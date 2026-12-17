@@ -506,10 +506,11 @@ async def add_sensor_data(
         )
 
         db.add(new_data)
-        db.commit()
+        db.flush()
         db.refresh(new_data)
-
-        return new_data
+        response = SensorData.model_validate(new_data)
+        db.commit()
+        return response
     except Exception as e:
         db.rollback()
         raise _internal_error(e)
