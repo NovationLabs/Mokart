@@ -14,7 +14,6 @@ avant promotion dans `production`. La branche GitHub par défaut est `dev`.
 | backup | `/`, `backup/Dockerfile` | aucun | privé, tâche cron |
 | ai-backend | `/ai-backend`, `Dockerfile` | 8000 | privé |
 | ai-frontend | `/ai-front`, `Dockerfile` | 4000 | public |
-| backup | `/`, `backup/Dockerfile` | aucun | privé, tâche cron |
 | nocodb | `/`, `.nocodb/Dockerfile` | 8080 | désactivé ; accès privé via Cloudflare Tunnel et Access lors de sa réactivation |
 
 `app` transmet `/api/` à `api.railway.internal:5000`. Railway isole le réseau privé de
@@ -34,7 +33,7 @@ Variables à configurer séparément dans chaque environnement :
   `8000` pour `ai-backend`, `4000` pour `ai-frontend`.
 - `db` : `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, et
   `PGDATA=/var/lib/postgresql/data/pgdata` pour que PostgreSQL initialise un sous-dossier du volume.
-- `api` : `DATABASE_URL`, construit avec les références Railway vers les variables de `db`.
+- `api` : `DATABASE_URL`, construit avec les références Railway vers les variables de `db`, et une `SECRET_KEY` persistante propre à l’environnement. Les options `DEMO_MODE`, `API_DOCS` et `ALLOWED_ORIGINS` sont décrites dans le [README](../README.md#configuration).
 - `ai-backend` : `LLM_API_KEY`, `LLM_MODEL`, `LLM_BASE_URL`.
 - `ai-front` : `AGENT_API_URL=http://ai-backend.railway.internal:8000`, `LLM_MODEL`.
 - `nocodb` : `PORT=8080`,
@@ -113,50 +112,7 @@ chemins ; `BACKUP_PREFIX` permet de forcer un autre préfixe. Vérifier un premi
 fichier dans R2 et tester une restauration dans une base de test avant de considérer
 les sauvegardes comme opérationnelles.
 
-Pour restaurer sur Railway, lancer une tâche ponctuelle avec la même image et les
-mêmes variables que `backup`, sans planification, avec la commande de démarrage
-correspondante. La tâche doit être arrêtée après la restauration. Restaurer d'abord
-dans une base de test et vérifier les données avant toute intervention en production.
-
-Commande pour restaurer la dernière sauvegarde d'une base :
-
-```sh
-mokart-restore mokart
-```
-
-Restaurer une sauvegarde précise :
-
-```sh
-mokart-restore mokart mokart-20261017T020000Z.dump
-```
-
-La restauration remplace les tables existantes de la base ciblée. En local, lancer
-`docker compose run --rm backup` pour une sauvegarde et
-`docker compose run --rm backup mokart-restore <base>` pour une restauration, avec les
-variables `S3_*` du fichier `.env`.
-## Sauvegardes PostgreSQL
-
-Le service `backup` est configuré en **dev** et en **production** sur Railway, avec un
-bucket Cloudflare R2 privé et une clé limitée à ce bucket pour chaque environnement.
-Il suit la branche Git de son environnement, sans domaine public et avec la politique
-de redémarrage `Never`.
-
-- Cron : `0 2 * * 3,6`, mercredi et samedi à 02:00 UTC.
-- `BACKUP_KEEP_COUNT=2` : les deux derniers dumps distincts par base et environnement.
-- Variables PostgreSQL : `PGHOST=db.railway.internal`, `PGPORT=5432`, `PGUSER`,
-  `PGPASSWORD`, `PGDATABASE` et `BACKUP_DATABASES`, avec références aux variables de `db`.
-- Variables R2 : `S3_ENDPOINT`, `S3_BUCKET`, `AWS_ACCESS_KEY_ID`,
-  `AWS_SECRET_ACCESS_KEY` et `BACKUP_PREFIX` (`dev` ou `production`).
-
-Chaque exécution vérifie le dump avec `pg_restore --list`, puis compare une empreinte
-SHA-256 de sa sortie SQL répétable au dernier dump R2. Un export identique n'est pas
-renvoyé. Les archives antérieures sans empreinte sont téléchargées pour comparaison.
-Le dernier dump reste conservé tant qu'il n'y a pas de changement. L'ancienne variable
-`BACKUP_RETENTION_DAYS` n'est plus utilisée. Le processus s'arrête après la sauvegarde
-et ne réserve pas de RAM entre les exécutions.
-
-Pour restaurer, lancer une tâche ponctuelle avec l'image et les variables du service,
-en exécutant `mokart-restore <base>` ; tester d'abord sur une base de test.
+La [procédure d’exploitation](operations.md#restaurer-postgresql) décrit les étapes de restauration sur une cible isolée et les vérifications avant reprise.
 
 ## NocoDB
 
