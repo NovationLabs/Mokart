@@ -21,6 +21,7 @@
 [![Quality gate status](https://sonarcloud.io/api/project_badges/measure?project=mokart&metric=alert_status)](https://sonarcloud.io/project/activity?id=mokart)
 [![Duplicated Lines (%)](https://sonarcloud.io/api/project_badges/measure?project=mokart&metric=duplicated_lines_density)](https://sonarcloud.io/component_measures?id=mokart&metric=duplicated_lines_density&view=list)
 [![Lines of code](https://sonarcloud.io/api/project_badges/measure?project=mokart&metric=ncloc)](https://sonarcloud.io/code?id=mokart)
+[![CodeRabbit](https://img.shields.io/badge/CodeRabbit-Code%20Review-FF570A?logo=coderabbit&logoColor=white)](https://www.coderabbit.ai/)
 
 </div>
 
