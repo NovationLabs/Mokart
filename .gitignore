@@ -8,3 +8,6 @@ build
 rpi/imu_data.csv
 .venv
 .security-tools
+.coverage
+api/coverage.xml
+api/junit.xml
