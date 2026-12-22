@@ -58,6 +58,6 @@ async def receive(sample: Telemetry, request: Request):
     return {"status": "ok"}
 
 
-@router.get("/data", dependencies=[Depends(require_key)])
+@router.get("/data", dependencies=[Depends(enabled_key)])
 async def latest(request: Request):
     return {"sample": getattr(request.app.state, "esp32_sample", None)}
