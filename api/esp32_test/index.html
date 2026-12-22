@@ -28,6 +28,10 @@
     <dt>Signal Wi-Fi</dt><dd id="signal">—</dd>
     <dt>Temps de fonctionnement</dt><dd id="uptime">—</dd>
     <dt>Dernière réception</dt><dd id="received">—</dd>
+    <dt>MPU-6050</dt><dd id="imu-status">—</dd>
+    <dt>Accélération X / Y / Z (g)</dt><dd id="accel">—</dd>
+    <dt>Rotation X / Y / Z (°/s)</dt><dd id="gyro">—</dd>
+    <dt>Température IMU</dt><dd id="imu-temp">—</dd>
   </dl>
   <script>
     let key = '';
@@ -63,12 +67,18 @@
           set('signal', `${sample.rssi_dbm} dBm`);
           set('uptime', `${sample.uptime_s} s`);
           set('received', formatTime(sample.received_at));
+          const imu = sample.imu;
+          const axes = values => values.map(value => value.toFixed(2)).join(' / ');
+          set('imu-status', imu ? 'Détecté' : 'Non détecté');
+          set('accel', imu ? axes([imu.ax_g, imu.ay_g, imu.az_g]) : '—');
+          set('gyro', imu ? axes([imu.gx_dps, imu.gy_dps, imu.gz_dps]) : '—');
+          set('imu-temp', imu ? `${imu.temperature_c.toFixed(1)} °C` : '—');
         }
       } catch {
         if (current !== generation) return;
         status.textContent = 'API indisponible.';
       }
-      if (current === generation && key) timer = setTimeout(() => refresh(current), 2000);
+      if (current === generation && key) timer = setTimeout(() => refresh(current), 1000);
     }
 
     document.getElementById('access').addEventListener('submit', event => {

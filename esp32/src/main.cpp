@@ -2,6 +2,7 @@
 #include <HTTPClient.h>
 #include <Preferences.h>
 #include <WiFi.h>
+#include <Wire.h>
 #include <NetworkClientSecure.h>
 #include <time.h>
 
@@ -9,13 +10,24 @@ namespace {
 constexpr uint8_t BLUE_LED = 2;
 constexpr unsigned long CHECK_INTERVAL_MS = 5000;
 constexpr unsigned long RECONNECT_INTERVAL_MS = 15000;
-constexpr unsigned long SEND_INTERVAL_MS = 5000;
+constexpr unsigned long SEND_INTERVAL_MS = 2000;
+constexpr unsigned long IMU_INTERVAL_MS = 1000;
+constexpr uint8_t IMU_SDA = 21;
+constexpr uint8_t IMU_SCL = 22;
+constexpr uint8_t IMU_WHO_AM_I = 0x75;
+constexpr uint8_t IMU_ACCEL_OUT = 0x3B;
 constexpr char TELEMETRY_URL[] = "https://api-dev.mokart.fr/esp32-test/data";
 constexpr char CHECK_URL[] = "http://connectivitycheck.gstatic.com/generate_204";
 
 struct Credentials {
     char ssid[33];
     char password[65];
+};
+
+struct ImuSample {
+    float ax, ay, az;
+    float gx, gy, gz;
+    float temperature;
 };
 
 Preferences preferences;
@@ -26,6 +38,80 @@ unsigned long lastCheck = 0;
 unsigned long lastAttempt = 0;
 unsigned long lastSend = 0;
 String accessKey;
+uint8_t imuAddress = 0;
+ImuSample imuSample{};
+bool imuAvailable = false;
+unsigned long lastImuRead = 0;
+
+bool readImuRegisters(uint8_t address, uint8_t reg, uint8_t *buffer, size_t length) {
+    Wire.beginTransmission(address);
+    Wire.write(reg);
+    if (Wire.endTransmission(false) != 0 || Wire.requestFrom(address, length) != length) {
+        return false;
+    }
+    for (size_t i = 0; i < length; ++i) {
+        buffer[i] = Wire.read();
+    }
+    return true;
+}
+
+bool writeImuRegister(uint8_t address, uint8_t reg, uint8_t value) {
+    Wire.beginTransmission(address);
+    Wire.write(reg);
+    Wire.write(value);
+    return Wire.endTransmission() == 0;
+}
+
+bool initializeImu() {
+    for (uint8_t address : {0x68, 0x69}) {
+        uint8_t identity = 0;
+        if (!readImuRegisters(address, IMU_WHO_AM_I, &identity, 1) || identity != 0x68) {
+            continue;
+        }
+        // Wake the sensor, select the PLL, low-pass filter, ±4 g and ±500 °/s ranges.
+        if (writeImuRegister(address, 0x6B, 0x01) &&
+            writeImuRegister(address, 0x1A, 0x03) &&
+            writeImuRegister(address, 0x1B, 0x08) &&
+            writeImuRegister(address, 0x1C, 0x08)) {
+            imuAddress = address;
+            Serial.printf("MPU6050 DETECTED AT 0x%02X\n", address);
+            return true;
+        }
+    }
+    return false;
+}
+
+int16_t readSignedWord(const uint8_t *bytes) {
+    return static_cast<int16_t>((static_cast<uint16_t>(bytes[0]) << 8) | bytes[1]);
+}
+
+void updateImu() {
+    if (imuAddress == 0 && !initializeImu()) {
+        imuAvailable = false;
+        Serial.println("MPU6050 NOT DETECTED");
+        return;
+    }
+    uint8_t bytes[14];
+    if (!readImuRegisters(imuAddress, IMU_ACCEL_OUT, bytes, sizeof(bytes))) {
+        imuAddress = 0;
+        imuAvailable = false;
+        Serial.println("MPU6050 READ ERROR");
+        return;
+    }
+    imuSample = {
+        readSignedWord(bytes) / 8192.0f,
+        readSignedWord(bytes + 2) / 8192.0f,
+        readSignedWord(bytes + 4) / 8192.0f,
+        readSignedWord(bytes + 8) / 65.5f,
+        readSignedWord(bytes + 10) / 65.5f,
+        readSignedWord(bytes + 12) / 65.5f,
+        readSignedWord(bytes + 6) / 340.0f + 36.53f,
+    };
+    imuAvailable = true;
+    Serial.printf("IMU ACC %.3f %.3f %.3f g GYRO %.2f %.2f %.2f dps TEMP %.1f C\n",
+                  imuSample.ax, imuSample.ay, imuSample.az,
+                  imuSample.gx, imuSample.gy, imuSample.gz, imuSample.temperature);
+}
 
 void setInternetConnected(bool connected) {
     digitalWrite(BLUE_LED, connected ? HIGH : LOW);
@@ -68,10 +154,18 @@ void sendTelemetry() {
     gmtime_r(&now, &utc);
     char timestamp[25];
     strftime(timestamp, sizeof(timestamp), "%Y-%m-%dT%H:%M:%SZ", &utc);
-    char payload[160];
+    char imuJson[256] = "null";
+    if (imuAvailable) {
+        snprintf(imuJson, sizeof(imuJson),
+                 "{\"ax_g\":%.3f,\"ay_g\":%.3f,\"az_g\":%.3f,"
+                 "\"gx_dps\":%.2f,\"gy_dps\":%.2f,\"gz_dps\":%.2f,\"temperature_c\":%.1f}",
+                 imuSample.ax, imuSample.ay, imuSample.az,
+                 imuSample.gx, imuSample.gy, imuSample.gz, imuSample.temperature);
+    }
+    char payload[400];
     snprintf(payload, sizeof(payload),
-             "{\"device_time\":\"%s\",\"rssi_dbm\":%d,\"uptime_s\":%lu}",
-             timestamp, WiFi.RSSI(), millis() / 1000);
+             "{\"device_time\":\"%s\",\"rssi_dbm\":%d,\"uptime_s\":%lu,\"imu\":%s}",
+             timestamp, WiFi.RSSI(), millis() / 1000, imuJson);
 
     NetworkClientSecure client;
     client.useBuiltinCACertBundle();
@@ -156,6 +250,7 @@ void setup() {
     pinMode(BLUE_LED, OUTPUT);
     digitalWrite(BLUE_LED, LOW);
     Serial.begin(115200);
+    Wire.begin(IMU_SDA, IMU_SCL, 100000);
     preferences.begin("mokart", false);
     preferences.getBytes("wifi", &credentials, sizeof(credentials));
     accessKey = preferences.getString("api_key", "");
@@ -174,6 +269,10 @@ void setup() {
 void loop() {
     handleSerial();
     unsigned long now = millis();
+    if (now - lastImuRead >= IMU_INTERVAL_MS) {
+        lastImuRead = now;
+        updateImu();
+    }
     if (WiFi.status() != WL_CONNECTED) {
         if (wifiConnected) {
             Serial.println("WIFI DISCONNECTED");
