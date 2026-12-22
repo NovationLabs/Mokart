@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ESP32 | Mokart dev</title>
+  <style>
+    body { font: 16px system-ui, sans-serif; max-width: 38rem; margin: 3rem auto; padding: 0 1rem; color: #1b2635; }
+    form { display: flex; gap: .5rem; flex-wrap: wrap; }
+    input, button { font: inherit; padding: .6rem; }
+    input { flex: 1; min-width: 12rem; }
+    dl { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; padding: 1rem; background: #f0f4f7; }
+    [hidden] { display: none !important; }
+    dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: bold; }
+    #status { margin: 1.5rem 0; }
+  </style>
+</head>
+<body>
+  <h1>ESP32 · Mokart dev</h1>
+  <form id="access">
+    <label for="key">Clé d'accès</label>
+    <input id="key" type="password" required autocomplete="off">
+    <button>Connecter</button>
+  </form>
+  <p id="status" role="status">Saisis la clé pour afficher les données.</p>
+  <dl id="measurements" hidden>
+    <dt>Heure ESP32</dt><dd id="clock">—</dd>
+    <dt>Signal Wi-Fi</dt><dd id="signal">—</dd>
+    <dt>Temps de fonctionnement</dt><dd id="uptime">—</dd>
+    <dt>Dernière réception</dt><dd id="received">—</dd>
+  </dl>
+  <script>
+    let key = '';
+    let timer;
+    let generation = 0;
+    const status = document.getElementById('status');
+    const measurements = document.getElementById('measurements');
+    const set = (id, value) => { document.getElementById(id).textContent = value; };
+    const formatTime = value => new Date(value).toLocaleString();
+
+    async function refresh(current) {
+      try {
+        const response = await fetch('/esp32-test/data', {
+          headers: { Authorization: `Bearer ${key}` }, cache: 'no-store'
+        });
+        if (current !== generation) return;
+        if (response.status === 401) {
+          key = '';
+          measurements.hidden = true;
+          status.textContent = 'Clé invalide.';
+          return;
+        }
+        if (!response.ok) throw new Error('API unavailable');
+        const { sample } = await response.json();
+        if (current !== generation) return;
+        measurements.hidden = !sample;
+        if (!sample) {
+          status.textContent = 'Connecté. En attente de l’ESP32…';
+        } else {
+          const age = Math.max(0, Math.floor((Date.now() - Date.parse(sample.received_at)) / 1000));
+          status.textContent = age < 15 ? `● ESP32 en ligne (${age} s)` : `○ ESP32 hors ligne (${age} s)`;
+          set('clock', formatTime(sample.device_time));
+          set('signal', `${sample.rssi_dbm} dBm`);
+          set('uptime', `${sample.uptime_s} s`);
+          set('received', formatTime(sample.received_at));
+        }
+      } catch {
+        if (current !== generation) return;
+        status.textContent = 'API indisponible.';
+      }
+      if (current === generation && key) timer = setTimeout(() => refresh(current), 2000);
+    }
+
+    document.getElementById('access').addEventListener('submit', event => {
+      event.preventDefault();
+      clearTimeout(timer);
+      const input = document.getElementById('key');
+      key = input.value.trim();
+      input.value = '';
+      measurements.hidden = true;
+      refresh(++generation);
+    });
+  </script>
+</body>
+</html>
