@@ -42,6 +42,7 @@ class Telemetry(BaseModel):
     rssi_dbm: int = Field(ge=-127, le=0)
     uptime_s: int = Field(ge=0)
     imu: ImuSample | None = None
+    firmware_version: int | None = Field(default=None, ge=1)
 
 
 @router.get("", response_class=HTMLResponse, dependencies=[Depends(enabled_key)])

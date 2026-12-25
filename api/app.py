@@ -8,6 +8,7 @@ from sessions.routes import router as sessions_router
 from circuits.routes import router as circuits_router
 from users.routes import router as users_router, admin_router
 from dashboard.routes import router as dashboard_router
+from esp32_ota.routes import router as esp32_ota_router
 from esp32_test.routes import router as esp32_test_router
 from sqlalchemy.orm import Session
 import asyncio
@@ -70,6 +71,7 @@ app.include_router(users_router)
 app.include_router(admin_router)
 app.include_router(dashboard_router)
 app.include_router(esp32_test_router)
+app.include_router(esp32_ota_router)
 
 @app.get("/")
 async def main():

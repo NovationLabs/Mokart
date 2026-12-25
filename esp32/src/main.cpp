@@ -5,6 +5,7 @@
 #include <Wire.h>
 #include <NetworkClientSecure.h>
 #include <time.h>
+#include "ota.h"
 
 namespace {
 constexpr uint8_t BLUE_LED = 2;
@@ -16,6 +17,8 @@ constexpr uint8_t IMU_SDA = 23;
 constexpr uint8_t IMU_SCL = 22;
 constexpr uint8_t IMU_WHO_AM_I = 0x75;
 constexpr uint8_t IMU_ACCEL_OUT = 0x3B;
+constexpr unsigned long OTA_INTERVAL_MS = 60000;
+constexpr char OTA_URL[] = "https://api-dev.mokart.fr/esp32-ota";
 constexpr char TELEMETRY_URL[] = "https://api-dev.mokart.fr/esp32-test/data";
 constexpr char CHECK_URL[] = "http://connectivitycheck.gstatic.com/generate_204";
 
@@ -38,6 +41,9 @@ unsigned long lastCheck = 0;
 unsigned long lastAttempt = 0;
 unsigned long lastSend = 0;
 String accessKey;
+String otaLocal;
+unsigned long lastOtaCheck = 0;
+bool otaChecked = false;
 uint8_t imuAddress = 0;
 ImuSample imuSample{};
 bool imuAvailable = false;
@@ -164,8 +170,8 @@ void sendTelemetry() {
     }
     char payload[400];
     snprintf(payload, sizeof(payload),
-             "{\"device_time\":\"%s\",\"rssi_dbm\":%d,\"uptime_s\":%lu,\"imu\":%s}",
-             timestamp, WiFi.RSSI(), millis() / 1000, imuJson);
+             "{\"device_time\":\"%s\",\"rssi_dbm\":%d,\"uptime_s\":%lu,\"firmware_version\":%u,\"imu\":%s}",
+             timestamp, WiFi.RSSI(), millis() / 1000, static_cast<unsigned>(MOKART_OTA_VERSION), imuJson);
 
     NetworkClientSecure client;
     client.useBuiltinCACertBundle();
@@ -223,6 +229,18 @@ void handleSerial() {
         }
         if (field == 0 && line == "CONFIG") {
             field = 1;
+        } else if (field == 0 && line == "OTA_LOCAL") {
+            field = 4;
+        } else if (field == 4) {
+            if (line.isEmpty() || (line.startsWith("http://") && !line.endsWith("/"))) {
+                otaLocal = line;
+                preferences.putString("ota_local", otaLocal);
+                otaChecked = false;
+                Serial.println("OTA LOCAL SAVED");
+            } else {
+                Serial.println("OTA LOCAL ERROR");
+            }
+            field = 0;
         } else if (field == 0 && line == "KEY") {
             field = 3;
         } else if (field == 3) {
@@ -254,6 +272,8 @@ void setup() {
     preferences.begin("mokart", false);
     preferences.getBytes("wifi", &credentials, sizeof(credentials));
     accessKey = preferences.getString("api_key", "");
+    otaLocal = preferences.getString("ota_local", "");
+    Serial.printf("FIRMWARE %u\n", static_cast<unsigned>(MOKART_OTA_VERSION));
     WiFi.persistent(false);
     WiFi.mode(WIFI_STA);
     WiFi.setAutoReconnect(true);
@@ -295,6 +315,20 @@ void loop() {
     if (internetConnected && !accessKey.isEmpty() && millis() - lastSend >= SEND_INTERVAL_MS) {
         lastSend = millis();
         sendTelemetry();
+    }
+    if (wifiConnected && (!otaChecked || millis() - lastOtaCheck >= OTA_INTERVAL_MS) &&
+        (!otaLocal.isEmpty() || (internetConnected && time(nullptr) >= 1700000000))) {
+        const bool local = !otaLocal.isEmpty();
+        const uint32_t installed = checkForFirmware(local ? otaLocal : OTA_URL);
+        otaChecked = true;
+        lastOtaCheck = millis();
+        if (installed != 0) {
+            if (local) {
+                preferences.remove("ota_local");
+            }
+            Serial.printf("OTA INSTALLED %u\n", static_cast<unsigned>(installed));
+            ESP.restart();
+        }
     }
     delay(20);
 }
