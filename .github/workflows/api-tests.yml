@@ -67,10 +67,11 @@ jobs:
       - name: Test login storage with coverage
         working-directory: app
         run: |
-          npm install --no-audit --no-fund --package-lock=false
-          npm test -- loginStorage --watchAll=false --runInBand --coverage --coverageReporters=lcovonly
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm test -- loginStorage AuthPage --watchAll=false --runInBand --coverage --coverageReporters=lcovonly
           sed -i 's#^SF:src/#SF:app/src/#' coverage/lcov.info
           grep -q '^SF:app/src/services/loginStorage.ts$' coverage/lcov.info
+          grep -q '^SF:app/src/pages/AuthPage.tsx$' coverage/lcov.info
       - name: Import coverage into SonarCloud
         if: >-
           success() && vars.SONAR_CI_ANALYSIS == 'true' &&

@@ -128,3 +128,59 @@ def test_reconstruct_and_ingest_telemetry(tmp_path, monkeypatch):
     assert len(ingest_session.load_gnss("gnss_1.csv")) == 1200
     Path("imu.csv").write_text("heure,ax\n00:00:02.5,0.2\n")
     assert ingest_session.load_imu("imu.csv")[0]["ax"] == 0.2
+
+
+def test_historical_circuit_path(tmp_path, monkeypatch):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    assert helper_path(tmp_path / "circuit_in_1.csv") == tmp_path / "circuit_in_1.csv"
+    with pytest.raises(ValueError):
+        helper_path(tmp_path / "other.csv")
+
+
+def test_circuit_rejects_directory_globs(monkeypatch):
+    from rpi import build_circuit
+
+    monkeypatch.setattr(sys, "argv", ["build_circuit", "track*/input.csv"])
+    with pytest.raises(ValueError, match="Wildcards"):
+        build_circuit.main()
+
+
+@pytest.mark.parametrize("module", ["build_circuit", "ingest_session", "visualize_gnss_circuit_2d"])
+def test_standalone_csv_validation(module, monkeypatch):
+    import runpy
+
+    folder = Path(__file__).resolve().parents[2] / ("HELP" if module.startswith("visualize") else "rpi")
+    monkeypatch.syspath_prepend(str(folder))
+    monkeypatch.delitem(sys.modules, "cli_paths", raising=False)
+    monkeypatch.setitem(sys.modules, "pygame", object())
+    script = runpy.run_path(str(folder / f"{module}.py"))
+    with pytest.raises(ValueError, match="Expected a .csv file"):
+        script["data_path"]("track.txt")
+
+
+@pytest.mark.parametrize("script", ["point_editor", "wkt_to_gpsvisualizer"])
+def test_missing_cli_input(script, tmp_path, monkeypatch, capsys):
+    import runpy
+
+    folder = Path(__file__).resolve().parents[2] / "HELP"
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.syspath_prepend(str(folder))
+    monkeypatch.delitem(sys.modules, "cli_paths", raising=False)
+    monkeypatch.setitem(sys.modules, "tkinter", object())
+    monkeypatch.setattr(sys, "argv", [script, "missing.csv"])
+    with pytest.raises(SystemExit) as exc:
+        runpy.run_path(str(folder / f"{script}.py"), run_name="__main__")
+    assert "Fichier introuvable: missing.csv" in capsys.readouterr().out + str(exc.value)
+
+
+def test_gui_csv_inputs(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setitem(sys.modules, "pygame", object())
+    monkeypatch.setitem(sys.modules, "tkinter", object())
+    from HELP import point_editor, visualize_gnss_circuit_2d
+
+    Path("track.csv").write_text("lat,lon\n48,2\nbad,3\n")
+    assert visualize_gnss_circuit_2d.load_gnss("track.csv") == [(2, 48)]
+    assert point_editor.data_path("track.csv") == tmp_path / "track.csv"
+    with pytest.raises(ValueError, match="Expected a .csv file"):
+        data_path("track.txt")

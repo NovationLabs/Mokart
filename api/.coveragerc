@@ -14,6 +14,8 @@ include =
     rpi/build_circuit.py
     rpi/ingest_session.py
     HELP/cli_paths.py
+    HELP/point_editor.py
+    HELP/visualize_gnss_circuit_2d.py
     HELP/wkt_to_gpsvisualizer.py
 
 [xml]

@@ -29,6 +29,10 @@ test.each([
   [{}, { email: '<script>@example.org' }],
   [{}, { id: 'invalid' }],
   [{}, { username: {} }],
+  [{}, { username: 'a'.repeat(257) }],
+  [{}, { phone: 123 }],
+  [{ access_token: 'a'.repeat(4093) + '.b.c' }, {}],
+  [{ expires_at: Infinity }, {}],
   [{}, { user_metadata: { kart: '<img>' } }],
   [{ access_token: 'invalid' }, {}],
   [{ expires_at: 1 }, {}],
@@ -38,5 +42,10 @@ test.each([
     session: { ...session, ...sessionFields },
     user: { ...user, ...userFields },
   })).toThrow();
+  expect(localStorage.length).toBe(0);
+});
+
+test('rejects a missing session before writing', () => {
+  expect(() => storeLogin({ user })).toThrow('Session manquante');
   expect(localStorage.length).toBe(0);
 });
