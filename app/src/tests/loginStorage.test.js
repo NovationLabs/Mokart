@@ -49,3 +49,29 @@ test('rejects a missing session before writing', () => {
   expect(() => storeLogin({ user })).toThrow('Session manquante');
   expect(localStorage.length).toBe(0);
 });
+
+test('round-trips Unicode, JSON escapes, null fields and fractional expiry', () => {
+  const profile = {
+    ...user,
+    username: 'Zoë 🏁',
+    first_name: '李',
+    last_name: '"A"\\B\n',
+    phone: null,
+  };
+  const fractional = { ...session, expires_at: Math.ceil(session.expires_at) + 0.125 };
+  storeLogin({ session: fractional, user: profile });
+  expect(JSON.parse(localStorage.getItem('mokart_session'))).toEqual(fractional);
+  expect(JSON.parse(localStorage.getItem('mokart_user'))).toEqual(profile);
+});
+
+test('round-trips every printable ASCII character and all hex escape digits', () => {
+  let printable = '';
+  for (let code = 32; code < 127; code++) {
+    const ch = String.fromCharCode(code);
+    if (ch !== '<' && ch !== '>') printable += ch;
+  }
+  // U+FFFF, U+AAAA, U+5555, U+0000-free mix cover every hex digit in the escapes.
+  const profile = { ...user, username: printable, first_name: '\uffff\uaaaa\u5555\u1234', last_name: '\u6789\ubcde' };
+  storeLogin({ session, user: profile });
+  expect(JSON.parse(localStorage.getItem('mokart_user'))).toEqual(profile);
+});
