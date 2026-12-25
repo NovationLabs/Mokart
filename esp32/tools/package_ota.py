@@ -7,7 +7,6 @@ import os
 import shutil
 import subprocess
 from pathlib import Path
-from urllib.request import Request, urlopen
 
 PROJECT = Path(__file__).resolve().parents[1]
 REMOTE = "https://api-dev.mokart.fr/esp32-ota"
@@ -48,13 +47,19 @@ def main():
     print(f"OTA package: {output}")
 
     if args.publish:
-        request = Request(f"{REMOTE}/{args.version}.bin", data=image, method="PUT", headers={
-            "Authorization": f"Bearer {token}",
-            "Content-Type": "application/octet-stream",
-            "X-OTA-Signature": signature,
-        })
-        with urlopen(request, timeout=30) as response:
-            print(f"Published firmware {args.version}: HTTP {response.status}")
+        headers = (
+            f"Authorization: Bearer {token}\n"
+            "Content-Type: application/octet-stream\n"
+            f"X-OTA-Signature: {signature}\n"
+        )
+        status = subprocess.run([
+            "curl", "--silent", "--show-error", "--fail-with-body", "--max-time", "30",
+            "--request", "PUT", "--header", "@-", "--data-binary", f"@{output / f'{args.version}.bin'}",
+            "--write-out", "%{http_code}", f"{REMOTE}/{args.version}.bin",
+        ], input=headers, text=True, capture_output=True)
+        if status.returncode != 0 or status.stdout != "204":
+            raise SystemExit(f"OTA publication failed: {status.stderr.strip() or status.stdout}")
+        print(f"Published firmware {args.version}: HTTP 204")
 
 
 if __name__ == "__main__":
