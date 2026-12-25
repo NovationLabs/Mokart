@@ -2,11 +2,13 @@ FROM node:24-alpine
 
 WORKDIR /app
 
-COPY package*.json ./
+COPY package.json ./
 
 RUN npm install
 
-COPY . .
+COPY tsconfig.json postcss.config.js tailwind.config.js ./
+COPY src/ ./src/
+COPY public/ ./public/
 
 EXPOSE 3000
 

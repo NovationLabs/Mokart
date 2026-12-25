@@ -61,6 +61,17 @@ jobs:
           path: |
             api/junit.xml
             api/coverage.xml
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Test login storage with coverage
+        working-directory: app
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm test -- loginStorage AuthPage --watchAll=false --runInBand --coverage --coverageReporters=lcovonly
+          sed -i 's#^SF:src/#SF:app/src/#' coverage/lcov.info
+          grep -q '^SF:app/src/services/loginStorage.ts$' coverage/lcov.info
+          grep -q '^SF:app/src/pages/AuthPage.tsx$' coverage/lcov.info
       - name: Import coverage into SonarCloud
         if: >-
           success() && vars.SONAR_CI_ANALYSIS == 'true' &&
