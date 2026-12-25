@@ -7,10 +7,11 @@ Chaque version doit être strictement supérieure à celle qui tourne sur la car
 ## Test sur le réseau local
 
 1. Créer le paquet signé avec `python3 esp32/tools/package_ota.py 2`.
-2. Sur le Mac, servir uniquement ce paquet avec
-   `python3 -m http.server 8080 --bind <IP_LAN_DU_MAC> --directory esp32/.ota/2`.
+2. Servir uniquement le dossier `esp32/.ota/2` via HTTPS sur le LAN.
+   Utiliser un nom DNS local correspondant au certificat et une chaîne reconnue
+   par le bundle CA de la carte. Prévoir un accès NTP pour régler son horloge.
 3. Pendant la configuration initiale, envoyer `OTA_LOCAL` puis
-   `http://<IP_LAN_DU_MAC>:8080` sur le port série à 115200 bauds, sur deux lignes.
+   `https://ota.example.org:8443` sur le port série à 115200 bauds, sur deux lignes.
    Maintenir la carte alimentée. Elle interroge cette adresse toutes les minutes
    et reprend le canal HTTPS après l’installation. Une ligne vide après
    `OTA_LOCAL` rétablit également le canal HTTPS.

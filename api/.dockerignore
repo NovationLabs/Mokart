@@ -8,3 +8,11 @@ junit.xml
 requirements-test.txt
 requirements-test.lock
 tests
+
+**/.env*
+**/*.pem
+**/*.key
+**/.git
+**/__pycache__
+**/.venv
+**/node_modules

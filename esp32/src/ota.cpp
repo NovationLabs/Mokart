@@ -19,7 +19,7 @@ struct Manifest {
     char digest[65];
 };
 
-bool beginRequest(HTTPClient &http, NetworkClientSecure &tls, WiFiClient &lan, const String &url) {
+bool beginRequest(HTTPClient &http, NetworkClientSecure &tls, const String &url) {
     http.useHTTP10(true);
     http.setConnectTimeout(3000);
     http.setTimeout(5000);
@@ -28,14 +28,13 @@ bool beginRequest(HTTPClient &http, NetworkClientSecure &tls, WiFiClient &lan, c
         tls.setHandshakeTimeout(5);
         return http.begin(tls, url);
     }
-    return url.startsWith("http://") && http.begin(lan, url);
+    return false;
 }
 
 bool readManifest(const String &base, Manifest &manifest) {
     NetworkClientSecure tls;
-    WiFiClient lan;
     HTTPClient http;
-    if (!beginRequest(http, tls, lan, base + "/manifest") || http.GET() != HTTP_CODE_OK) {
+    if (!beginRequest(http, tls, base + "/manifest") || http.GET() != HTTP_CODE_OK) {
         return false;
     }
     const int length = http.getSize();
@@ -47,6 +46,9 @@ bool readManifest(const String &base, Manifest &manifest) {
         return false;
     }
 
+    if (memchr(body, '\0', length) != nullptr) {
+        return false;
+    }
     char *separator = strchr(body, '\n');
     if (separator == nullptr) {
         return false;
@@ -60,14 +62,14 @@ bool readManifest(const String &base, Manifest &manifest) {
     unsigned char signature[80];
     size_t signatureSize = 0;
     if (mbedtls_base64_decode(signature, sizeof(signature), &signatureSize,
-                             reinterpret_cast<const unsigned char *>(encoded), strlen(encoded)) != 0) {
+                             reinterpret_cast<const unsigned char *>(encoded), (end ? end : body + length) - encoded) != 0) {
         return false;
     }
 
     SHA256Builder hash;
     unsigned char digest[32];
     hash.begin();
-    hash.add(reinterpret_cast<const uint8_t *>(body), strlen(body));
+    hash.add(reinterpret_cast<const uint8_t *>(body), separator - body);
     hash.calculate();
     hash.getBytes(digest);
 
@@ -85,7 +87,7 @@ bool readManifest(const String &base, Manifest &manifest) {
     int consumed = 0;
     return sscanf(body, "mokart-esp32-v1 %lu %lu %64[0-9a-f]%n",
                   &manifest.version, &manifest.size, manifest.digest, &consumed) == 3 &&
-           strlen(manifest.digest) == 64 && body[consumed] == '\0' &&
+           strnlen(manifest.digest, sizeof(manifest.digest)) == 64 && body[consumed] == '\0' &&
            manifest.version > MOKART_OTA_VERSION;
 }
 
@@ -97,9 +99,8 @@ bool installFirmware(const String &base, const Manifest &manifest) {
     }
 
     NetworkClientSecure tls;
-    WiFiClient lan;
     HTTPClient http;
-    if (!beginRequest(http, tls, lan, base + "/" + String(manifest.version) + ".bin") ||
+    if (!beginRequest(http, tls, base + "/" + String(manifest.version) + ".bin") ||
         http.GET() != HTTP_CODE_OK || http.getSize() != static_cast<int>(manifest.size) ||
         !Update.begin(manifest.size, U_FLASH)) {
         return false;

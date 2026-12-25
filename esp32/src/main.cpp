@@ -20,7 +20,7 @@ constexpr uint8_t IMU_ACCEL_OUT = 0x3B;
 constexpr unsigned long OTA_INTERVAL_MS = 60000;
 constexpr char OTA_URL[] = "https://api-dev.mokart.fr/esp32-ota";
 constexpr char TELEMETRY_URL[] = "https://api-dev.mokart.fr/esp32-test/data";
-constexpr char CHECK_URL[] = "http://connectivitycheck.gstatic.com/generate_204";
+constexpr char CHECK_URL[] = "https://connectivitycheck.gstatic.com/generate_204";
 
 struct Credentials {
     char ssid[33];
@@ -139,10 +139,13 @@ void connectWifi() {
 }
 
 bool checkInternet() {
+    NetworkClientSecure client;
+    client.useBuiltinCACertBundle();
+    client.setHandshakeTimeout(5);
     HTTPClient http;
     http.setConnectTimeout(3000);
     http.setTimeout(3000);
-    if (!http.begin(CHECK_URL)) {
+    if (!http.begin(client, CHECK_URL)) {
         return false;
     }
     int status = http.GET();
@@ -232,7 +235,7 @@ void handleSerial() {
         } else if (field == 0 && line == "OTA_LOCAL") {
             field = 4;
         } else if (field == 4) {
-            if (line.isEmpty() || (line.startsWith("http://") && !line.endsWith("/"))) {
+            if (line.isEmpty() || (line.startsWith("https://") && !line.endsWith("/"))) {
                 otaLocal = line;
                 preferences.putString("ota_local", otaLocal);
                 otaChecked = false;
@@ -273,6 +276,9 @@ void setup() {
     preferences.getBytes("wifi", &credentials, sizeof(credentials));
     accessKey = preferences.getString("api_key", "");
     otaLocal = preferences.getString("ota_local", "");
+    if (!otaLocal.startsWith("https://")) {
+        otaLocal = "";
+    }
     Serial.printf("FIRMWARE %u\n", static_cast<unsigned>(MOKART_OTA_VERSION));
     WiFi.persistent(false);
     WiFi.mode(WIFI_STA);

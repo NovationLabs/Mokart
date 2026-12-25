@@ -2,21 +2,8 @@ import React, { useState } from 'react';
 // Global style import handled in index.tsx
 import { AlertCircle, CheckCircle2, Eye, EyeOff } from 'lucide-react';
 import { API_BASE_URL } from '../services/api';
+import { AuthResponse, storeLogin } from '../services/loginStorage';
 
-interface AuthResponse {
-  user: {
-    id: string;
-    email: string;
-    user_metadata?: {
-      kart?: string;
-    };
-  };
-  session?: {
-    access_token: string;
-    refresh_token: string;
-  };
-  message: string;
-}
 const AuthPage: React.FC = () => {
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState('');
@@ -51,11 +38,8 @@ const AuthPage: React.FC = () => {
 
       if (response.ok) {
         const data: AuthResponse = await response.json();
+        storeLogin(data);
         setSuccess(data.message);
-        if (data.session) {
-          localStorage.setItem('mokart_session', JSON.stringify(data.session));
-          localStorage.setItem('mokart_user', JSON.stringify(data.user));
-        }
         setTimeout(() => {
           window.location.href = '/';
         }, 1500);
@@ -91,11 +75,8 @@ const AuthPage: React.FC = () => {
       const data: AuthResponse = await response.json();
 
       if (response.ok) {
+        storeLogin(data);
         setSuccess('Mode démo activé');
-        if (data.session) {
-          localStorage.setItem('mokart_session', JSON.stringify(data.session));
-          localStorage.setItem('mokart_user', JSON.stringify(data.user));
-        }
         setTimeout(() => window.location.href = '/', 1000);
       } else {
         setError('Mode démo indisponible');
