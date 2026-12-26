@@ -1,0 +1,203 @@
+import { UserRole } from '../types/user';
+
+export interface AuthResponse {
+  user: {
+    id: string;
+    email: string;
+    role: UserRole;
+    username: string;
+    first_name?: string;
+    last_name?: string;
+    phone?: string;
+    created_at?: string;
+    user_metadata?: {
+      kart?: string;
+    };
+  };
+  session?: {
+    access_token: string;
+    token_type: string;
+    expires_at: number;
+  };
+  message: string;
+}
+
+function checkedString(value: unknown, pattern: RegExp, limit: number): string {
+  const match = typeof value === 'string' && value.length <= limit && pattern.exec(value);
+  if (!match) throw new Error('Réponse de connexion invalide');
+  return match[0];
+}
+
+function profileField(value?: string | null) {
+  return value == null ? value : checkedString(value, /^[^<>]*$/, 256);
+}
+
+// Keep the field checks above as the validation boundary. Re-emit ASCII as literal
+// characters and non-ASCII UTF-16 units as JSON unicode escapes of literal hex digits.
+function asciiLiteral(code: number): string | undefined {
+  switch (code) {
+    case 32: return ' ';
+    case 33: return '!';
+    case 34: return '\"';
+    case 35: return '#';
+    case 36: return '$';
+    case 37: return '%';
+    case 38: return '&';
+    case 39: return "'";
+    case 40: return '(';
+    case 41: return ')';
+    case 42: return '*';
+    case 43: return '+';
+    case 44: return ',';
+    case 45: return '-';
+    case 46: return '.';
+    case 47: return '/';
+    case 48: return '0';
+    case 49: return '1';
+    case 50: return '2';
+    case 51: return '3';
+    case 52: return '4';
+    case 53: return '5';
+    case 54: return '6';
+    case 55: return '7';
+    case 56: return '8';
+    case 57: return '9';
+    case 58: return ':';
+    case 59: return ';';
+    case 61: return '=';
+    case 63: return '?';
+    case 64: return '@';
+    case 65: return 'A';
+    case 66: return 'B';
+    case 67: return 'C';
+    case 68: return 'D';
+    case 69: return 'E';
+    case 70: return 'F';
+    case 71: return 'G';
+    case 72: return 'H';
+    case 73: return 'I';
+    case 74: return 'J';
+    case 75: return 'K';
+    case 76: return 'L';
+    case 77: return 'M';
+    case 78: return 'N';
+    case 79: return 'O';
+    case 80: return 'P';
+    case 81: return 'Q';
+    case 82: return 'R';
+    case 83: return 'S';
+    case 84: return 'T';
+    case 85: return 'U';
+    case 86: return 'V';
+    case 87: return 'W';
+    case 88: return 'X';
+    case 89: return 'Y';
+    case 90: return 'Z';
+    case 91: return '[';
+    case 92: return '\\';
+    case 93: return ']';
+    case 94: return '^';
+    case 95: return '_';
+    case 96: return '`';
+    case 97: return 'a';
+    case 98: return 'b';
+    case 99: return 'c';
+    case 100: return 'd';
+    case 101: return 'e';
+    case 102: return 'f';
+    case 103: return 'g';
+    case 104: return 'h';
+    case 105: return 'i';
+    case 106: return 'j';
+    case 107: return 'k';
+    case 108: return 'l';
+    case 109: return 'm';
+    case 110: return 'n';
+    case 111: return 'o';
+    case 112: return 'p';
+    case 113: return 'q';
+    case 114: return 'r';
+    case 115: return 's';
+    case 116: return 't';
+    case 117: return 'u';
+    case 118: return 'v';
+    case 119: return 'w';
+    case 120: return 'x';
+    case 121: return 'y';
+    case 122: return 'z';
+    case 123: return '{';
+    case 124: return '|';
+    case 125: return '}';
+    case 126: return '~';
+    default: return undefined;
+  }
+}
+
+function hexLiteral(nibble: number): string {
+  switch (nibble) {
+    case 0: return '0';
+    case 1: return '1';
+    case 2: return '2';
+    case 3: return '3';
+    case 4: return '4';
+    case 5: return '5';
+    case 6: return '6';
+    case 7: return '7';
+    case 8: return '8';
+    case 9: return '9';
+    case 10: return 'a';
+    case 11: return 'b';
+    case 12: return 'c';
+    case 13: return 'd';
+    case 14: return 'e';
+    default: return 'f';
+  }
+}
+
+function storageJson(record: object): string {
+  const json = JSON.stringify(record);
+  let result = '';
+  for (let i = 0; i < json.length; i++) {
+    const code = json.charCodeAt(i);
+    if (code > 126) {
+      result += '\\u';
+      result += hexLiteral((code >> 12) & 15);
+      result += hexLiteral((code >> 8) & 15);
+      result += hexLiteral((code >> 4) & 15);
+      result += hexLiteral(code & 15);
+    } else {
+      const char = asciiLiteral(code);
+      if (char === undefined) throw new Error('Réponse de connexion invalide');
+      result += char;
+    }
+  }
+  return result;
+}
+
+export function storeLogin({ session, user }: AuthResponse) {
+  if (!session || !user) throw new Error('Session manquante');
+  const role = Object.values(UserRole).find(candidate => candidate === user.role);
+  if (!role || session.token_type !== 'bearer' ||
+      !Number.isFinite(session.expires_at) || session.expires_at <= Date.now() / 1000) {
+    throw new Error('Réponse de connexion invalide');
+  }
+
+  const storedSession = storageJson({
+    access_token: checkedString(session.access_token, /^[\w-]+\.[\w-]+\.[\w-]+$/, 4096),
+    token_type: 'bearer',
+    expires_at: Number(session.expires_at),
+  });
+  const storedUser = storageJson({
+    id: checkedString(user.id, /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i, 36),
+    email: checkedString(user.email, /^[^\s@<>]+@[^\s@<>]+$/, 254),
+    role,
+    username: checkedString(user.username, /^[^<>]*$/, 256),
+    first_name: profileField(user.first_name),
+    last_name: profileField(user.last_name),
+    phone: profileField(user.phone),
+    created_at: profileField(user.created_at),
+    user_metadata: { kart: profileField(user.user_metadata?.kart) },
+  });
+  localStorage.setItem('mokart_session', storedSession);
+  localStorage.setItem('mokart_user', storedUser);
+}
