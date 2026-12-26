@@ -1,5 +1,6 @@
 import base64
 import hashlib
+import subprocess
 import sys
 from pathlib import Path
 from subprocess import CompletedProcess
@@ -46,26 +47,65 @@ def test_convert_circuit(tmp_path, monkeypatch):
     assert not Path("other").exists()
 
 
+def make_signing_fixture(project, signer="owner"):
+    stem = "momo-" if signer == "momo" else ""
+    key = project / ".ota" / f"{stem}signing.pem"
+    key.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(
+        ["openssl", "ecparam", "-name", "prime256v1", "-genkey", "-noout", "-out", str(key)],
+        check=True, capture_output=True,
+    )
+    public = subprocess.run(
+        ["openssl", "pkey", "-in", str(key), "-pubout"], capture_output=True, check=True,
+    ).stdout
+    header = project / "src" / f"ota_{stem.replace('-', '_')}key.h"
+    header.parent.mkdir(parents=True, exist_ok=True)
+    header.write_bytes(b'R"KEY(' + public + b')KEY";\n')
+    return key, public
+
+
+@pytest.mark.parametrize("signer", ["owner", "momo"])
 @pytest.mark.parametrize("publish, status", [(False, None), (True, "204"), (True, "409")])
-def test_package_ota(tmp_path, monkeypatch, publish, status):
+def test_package_ota(tmp_path, monkeypatch, signer, publish, status, capsys):
     monkeypatch.setattr(package_ota, "PROJECT", tmp_path)
-    monkeypatch.setattr(sys, "argv", ["package_ota", "42"] + (["--publish"] if publish else []))
-    monkeypatch.setenv("ESP32_OTA_PUBLISH_KEY", "fixture")
-    (tmp_path / ".ota").mkdir()
-    (tmp_path / ".ota/signing.pem").touch()
+    monkeypatch.setattr(sys, "argv", ["package_ota", "42", "--signer", signer] + (["--publish"] if publish else []))
+    monkeypatch.setenv("ESP32_OTA_PUBLISH_KEY", "owner-fixture")
+    monkeypatch.setenv("ESP32_OTA_MOMO_PUBLISH_KEY", "delegate-fixture")
+    key, public = make_signing_fixture(tmp_path, signer)
+    monkeypatch.setenv("ESP32_OTA_MOMO_SIGNING_PEM", key.read_text())
     image = b"\xe9firmware"
     record = f"mokart-esp32-v1 42 {len(image)} {hashlib.sha256(image).hexdigest()}"
     commands = []
+    original_run = subprocess.run
+    monkeypatch.setattr(package_ota.shutil, "which", lambda _: "pio")
+    output = tmp_path / ".ota/42"
+    signature = None
 
     def run(command, **kwargs):
+        nonlocal signature
         commands.append(command[0])
         if command[0] == "openssl":
-            assert kwargs["input"] == record.encode()
-            return CompletedProcess(command, 0, stdout=b"signature")
+            if command[1] == "dgst":
+                assert kwargs["input"] == record.encode()
+            return original_run(command, **kwargs)
         if command[0] == "curl":
-            assert command[-1].endswith("/42.bin")
-            return CompletedProcess(command, 0, stdout=status, stderr="")
+            assert command[-1] == f"{package_ota.REMOTE}/42.bin"
+            assert command[command.index("--header") + 1] == "@-"
+            assert command[command.index("--request") + 1] == "PUT"
+            assert command[command.index("--data-binary") + 1] == f"@{output / '42.bin'}"
+            token = "delegate-fixture" if signer == "momo" else "owner-fixture"
+            assert all(token not in arg for arg in command)
+            signature = (output / "manifest").read_text().splitlines()[1]
+            assert kwargs["input"] == (
+                f"Authorization: Bearer {token}\n"
+                "Content-Type: application/octet-stream\n"
+                f"X-OTA-Signature: {signature}\n"
+            )
+            assert kwargs["text"] is True
+            return CompletedProcess(command, 0, stdout=status, stderr="fixture private diagnostic")
+        assert command == ["pio", "run", "-d", str(tmp_path)]
         assert kwargs["env"]["PLATFORMIO_BUILD_FLAGS"] == "-DMOKART_OTA_VERSION=42"
+        assert all(name not in kwargs["env"] for name in package_ota.SECRET_NAMES)
         firmware = tmp_path / ".pio/build/esp32dev/firmware.bin"
         firmware.parent.mkdir(parents=True)
         firmware.write_bytes(image)
@@ -73,15 +113,53 @@ def test_package_ota(tmp_path, monkeypatch, publish, status):
 
     monkeypatch.setattr(package_ota.subprocess, "run", run)
     if status == "409":
-        with pytest.raises(SystemExit, match="409"):
+        with pytest.raises(SystemExit, match="409") as exc:
             package_ota.main()
-        return
-    package_ota.main()
-    output = tmp_path / ".ota/42"
+        assert str(exc.value) == "OTA publication failed: HTTP 409"
+    else:
+        package_ota.main()
     assert (output / "42.bin").read_bytes() == image
-    signature = base64.b64encode(b"signature").decode()
-    assert (output / "manifest").read_text() == f"{record}\n{signature}\n"
-    assert ("curl" in commands) == publish
+    manifest_record, manifest_signature = (output / "manifest").read_text().splitlines()
+    assert manifest_record == record
+    if publish:
+        assert manifest_signature == signature
+    signature_file = tmp_path / "signature.der"
+    signature_file.write_bytes(base64.b64decode(manifest_signature, validate=True))
+    public_file = tmp_path / "public.pem"
+    public_file.write_bytes(public)
+    verified = original_run(
+        ["openssl", "dgst", "-sha256", "-verify", str(public_file), "-signature", str(signature_file)],
+        input=record.encode(), check=True, capture_output=True,
+    )
+    assert verified.returncode == 0
+    assert commands.count("pio") == 1
+    assert commands.count("curl") == int(publish)
+    diagnostics = capsys.readouterr()
+    assert "fixture private diagnostic" not in diagnostics.out + diagnostics.err
+    assert "owner-fixture" not in diagnostics.out + diagnostics.err
+    assert "delegate-fixture" not in diagnostics.out + diagnostics.err
+
+
+def test_package_ota_rejects_untrusted_signing_key(tmp_path, monkeypatch):
+    monkeypatch.setattr(package_ota, "PROJECT", tmp_path)
+    monkeypatch.setattr(sys, "argv", ["package_ota", "42"])
+    key, _ = make_signing_fixture(tmp_path)
+    # Replace only the signing key, leaving the embedded trust anchor unchanged.
+    subprocess.run(
+        ["openssl", "ecparam", "-name", "prime256v1", "-genkey", "-noout", "-out", str(key)],
+        check=True, capture_output=True,
+    )
+    original_run = subprocess.run
+
+    def run(command, **kwargs):
+        assert command[0] == "openssl" and command[1] == "pkey"
+        return original_run(command, **kwargs)
+
+    monkeypatch.setattr(package_ota.subprocess, "run", run)
+    with pytest.raises(SystemExit) as exc:
+        package_ota.main()
+    assert exc.value.code == 2
+    assert not (tmp_path / ".ota/42").exists()
 
 
 @pytest.mark.parametrize("version", ["0", "4294967296"])
