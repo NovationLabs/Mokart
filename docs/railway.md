@@ -7,9 +7,9 @@ avant promotion dans `production`. La branche GitHub par défaut est `dev`.
 
 | Service | Source | Port | Accès |
 | --- | --- | --- | --- |
-| web | `/web`, `Dockerfile.prod` | 80 | public |
-| app | `/app`, `Dockerfile.railway` | 80 | public |
-| api | `/api`, `Dockerfile.railway` | 5000 | public, et via le proxy `/api` de `app` |
+| web | `/web`, `Dockerfile` | 80 | public |
+| app | `/app`, `Dockerfile` | 80 | public |
+| api | `/api`, `Dockerfile` | 5000 | public, et via le proxy `/api` de `app` |
 | db | `/`, `db/Dockerfile` | 5432 | privé, volume `/var/lib/postgresql/data` |
 | backup | `/`, `backup/Dockerfile` | aucun | privé, tâche cron |
 | ai-backend | `/ai-backend`, `Dockerfile` | 8000 | privé |

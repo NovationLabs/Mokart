@@ -3,7 +3,7 @@ services:
   app:
     build:
       context: ./app
-      dockerfile: Dockerfile
+      dockerfile: Dockerfile.local
     container_name: mokart-app
     ports:
       - "8000:3000"
@@ -17,7 +17,7 @@ services:
   web:
     build:
       context: ./web
-      dockerfile: Dockerfile
+      dockerfile: Dockerfile.local
     container_name: mokart-web
     ports:
       - "8080:3000"
@@ -29,7 +29,7 @@ services:
   api:
     build:
       context: ./api
-      dockerfile: Dockerfile
+      dockerfile: Dockerfile.local
     container_name: mokart-api
     ports:
       - "8081:5000"
