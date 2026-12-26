@@ -1,0 +1,88 @@
+# Firmware ESP32 Mokart
+
+Carte cible `esp32dev`, ESP32 classique avec 4 Mio de flash. Le firmware utilise
+Arduino sous PlatformIO. Le canal de mise à jour et la télémétrie ciblent
+l’environnement de développement Mokart.
+
+| Fichier | Rôle |
+| --- | --- |
+| `esp32/src/main.cpp` | Wi-Fi, télémétrie, IMU, diagnostics I²C et LED |
+| `esp32/src/ota.cpp` | Téléchargement HTTPS, vérification du manifeste et installation OTA |
+| `esp32/src/ota_key.h` | Clé publique de vérification installée dans le firmware |
+| `esp32/tools/package_ota.py` | Compilation, création du manifeste signé et publication |
+| `api/esp32_ota/routes.py` | API de publication et de téléchargement sur Mokart dev |
+
+## Modifier et compiler
+
+Depuis la racine du dépôt, avec PlatformIO installé.
+
+```bash
+pio run -d esp32
+```
+
+Le binaire est généré dans `esp32/.pio/build/esp32dev/firmware.bin`. Le script de
+publication fixe `MOKART_OTA_VERSION` à la compilation et exige une image qui
+tient dans un emplacement OTA de **1 310 720 octets**. Un agent cloud peut
+modifier, compiler et pousser le code avec le seul accès au dépôt. Le push
+GitHub ne publie pas de firmware OTA.
+
+## Signer et publier sur Mokart dev
+
+1. Vérifier la version installée dans [la télémétrie](https://api-dev.mokart.fr/esp32-test/data)
+   (`sample.firmware_version`), puis la version annoncée dans
+   [le manifeste](https://api-dev.mokart.fr/esp32-ota/manifest). Le premier nombre
+   du manifeste est la version. Utiliser un numéro supérieur aux deux et au
+   dernier numéro déjà distribué.
+2. Depuis le Mac qui détient la clé et le jeton locaux, lancer la commande
+   suivante. Ici, `7` est un exemple pour une carte en v6.
+
+   ```bash
+   ESP32_OTA_PUBLISH_KEY="$(cat esp32/.ota/publish-token)" python3 esp32/tools/package_ota.py 7 --publish
+   ```
+
+3. Vérifier que la télémétrie revient après redémarrage et que
+   `sample.firmware_version` correspond au numéro publié.
+
+La carte alimentée consulte le manifeste au démarrage dès que le réseau et
+l’horloge sont prêts, puis toutes les 60 secondes. Elle télécharge l’image si
+sa version est plus récente, vérifie la signature du manifeste et l’empreinte
+du binaire, écrit dans l’emplacement OTA libre, puis redémarre.
+
+La **clé privée de signature** est `esp32/.ota/signing.pem`. Elle doit
+correspondre à la clé publique déjà installée sur la carte. Le **jeton de
+publication** est un secret distinct, transmis à l’outil via
+`ESP32_OTA_PUBLISH_KEY`. Un environnement cloud peut signer et publier
+uniquement si ces deux secrets lui sont fournis via un gestionnaire de
+secrets. Le dépôt contient la clé publique. La clé privée, le jeton et les
+identifiants Wi-Fi restent hors de Git. Aucune publication automatique par
+GitHub Actions n’est configurée.
+
+L’API dev garde le dernier paquet en mémoire. Après un redémarrage Railway, le
+manifeste peut répondre HTTP 204 tant qu’aucun paquet n’a été republié.
+
+## OTA sur le réseau local
+
+1. Générer un paquet signé de version supérieure, par exemple
+   `python3 esp32/tools/package_ota.py 7` sans `--publish`.
+2. Servir uniquement le dossier `esp32/.ota/7` sur un hôte HTTPS accessible à la
+   carte, limité à celle-ci. Le nom doit correspondre au certificat, et sa
+   chaîne doit être reconnue par le bundle de la carte. Prévoir l’accès NTP.
+3. Envoyer `OTA_LOCAL` puis l’URL de base HTTPS sur deux lignes via le port
+   série à 115 200 bauds. La configuration locale est effacée après installation.
+   Une ligne vide après `OTA_LOCAL` rétablit aussi le canal HTTPS Mokart.
+
+## Carte, Wi-Fi et diagnostic USB
+
+- Le flash initial par USB installe la fonction OTA. Un flash de l’application
+  seule conserve les identifiants Wi-Fi et la clé de télémétrie en NVS.
+- Au démarrage et après une coupure, la carte essaie les profils **3, 1, 2**.
+  Depuis un autre Wi-Fi, elle recherche le partage iPhone toutes les 60 secondes.
+- Les commandes série `CONFIG`, `CONFIG2` et `CONFIG3` enregistrent respectivement
+  les profils Wi-Fi 1, 2 et iPhone. Envoyer la commande, le SSID puis le mot de
+  passe sur trois lignes. `KEY` suivi de la clé configure l’accès à la télémétrie.
+- `SCAN` liste les réseaux Wi-Fi. `I2C_SCAN` liste les adresses I²C. Le bus utilise
+  **SDA GPIO23** et **SCL GPIO22**. L’IMU MPU-6050 est généralement à `0x68`
+  et l’OLED de ce montage répond à `0x3C`. Le firmware détecte l’écran.
+- La **LED rouge** est le témoin matériel d’alimentation. La **LED bleue** est
+  pilotée par le firmware sur GPIO2. Elle reste allumée quand l’accès Internet
+  est vérifié, et s’éteint brièvement après chaque envoi de télémétrie réussi.

@@ -23,6 +23,11 @@ import os
 import sys
 import uuid
 
+if __package__:
+    from .cli_paths import data_path
+else:
+    from cli_paths import data_path
+
 R_LAT = 110540.0
 R_LON = 111320.0
 
@@ -46,7 +51,7 @@ def get(row, *names):
 
 def load_gnss(path):
     rows = []
-    with open(path) as f:
+    with data_path(path).open() as f:
         for r in csv.DictReader(f):
             try:
                 lat = float(r["lat"]); lon = float(r["lon"])
@@ -64,7 +69,7 @@ def load_gnss(path):
 
 def load_imu(path):
     rows = []
-    with open(path) as f:
+    with data_path(path).open() as f:
         for r in csv.DictReader(f):
             sec = parse_heure(r.get("heure", ""))
             if sec is None:

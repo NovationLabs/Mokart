@@ -9,12 +9,17 @@ import re
 import sys
 from pathlib import Path
 
+if __package__:
+    from .cli_paths import data_path
+else:
+    from cli_paths import data_path
+
 WKT_PT = re.compile(r"\(\(([-0-9.eE+]+)\s+([-0-9.eE+]+)\)\)")
 
 
 def load_wkt_lonlat(path):
     pts = []
-    with open(path, newline="") as f:
+    with data_path(path).open(newline="") as f:
         reader = csv.reader(f)
         next(reader, None)
         for row in reader:
@@ -29,8 +34,9 @@ def load_wkt_lonlat(path):
 
 
 def write_gpsvis(path, pts):
+    path = data_path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "w", newline="") as f:
+    with path.open("w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["latitude", "longitude"])
         w.writerows(pts)
@@ -70,7 +76,7 @@ def main():
 
     all_pts = []
     for src in args.inputs:
-        if not src.is_file():
+        if not data_path(src).is_file():
             sys.exit(f"Fichier introuvable: {src}")
         pts = load_wkt_lonlat(src)
         if not pts:

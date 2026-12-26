@@ -4,11 +4,11 @@ RUN pip install --no-cache-dir uv
 
 WORKDIR /app
 
-COPY pyproject.toml uv.lock* ./
+COPY pyproject.toml uv.lock ./
 
 RUN uv sync --no-dev
 
-COPY . .
+COPY agent.py agent_api.py ./
 
 # Force uv to use the venv already built above
 ENV PATH="/app/.venv/bin:$PATH"
