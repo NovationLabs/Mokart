@@ -31,6 +31,28 @@ bool beginRequest(HTTPClient &http, NetworkClientSecure &tls, const String &url)
     return false;
 }
 
+bool readExact(NetworkClient &stream, uint8_t *buffer, size_t length) {
+    size_t received = 0;
+    unsigned long lastProgress = millis();
+    while (received < length) {
+        const int available = stream.available();
+        if (available > 0) {
+            const size_t count = min(length - received, static_cast<size_t>(available));
+            const int got = stream.read(buffer + received, count);
+            if (got > 0) {
+                received += got;
+                lastProgress = millis();
+                continue;
+            }
+        }
+        if (!stream.connected() || millis() - lastProgress >= 5000) {
+            return false;
+        }
+        delay(2);
+    }
+    return true;
+}
+
 bool readManifest(const String &base, Manifest &manifest) {
     NetworkClientSecure tls;
     HTTPClient http;
@@ -42,7 +64,8 @@ bool readManifest(const String &base, Manifest &manifest) {
         return false;
     }
     char body[MAX_MANIFEST_SIZE + 1]{};
-    if (http.getStream().readBytes(body, length) != static_cast<size_t>(length)) {
+    auto *stream = http.getStreamPtr();
+    if (stream == nullptr || !readExact(*stream, reinterpret_cast<uint8_t *>(body), length)) {
         return false;
     }
 
@@ -100,9 +123,18 @@ bool installFirmware(const String &base, const Manifest &manifest) {
 
     NetworkClientSecure tls;
     HTTPClient http;
-    if (!beginRequest(http, tls, base + "/" + String(manifest.version) + ".bin") ||
-        http.GET() != HTTP_CODE_OK || http.getSize() != static_cast<int>(manifest.size) ||
-        !Update.begin(manifest.size, U_FLASH)) {
+    if (!beginRequest(http, tls, base + "/" + String(manifest.version) + ".bin")) {
+        Serial.println("OTA IMAGE REQUEST FAILED");
+        return false;
+    }
+    const int status = http.GET();
+    if (status != HTTP_CODE_OK || http.getSize() != static_cast<int>(manifest.size)) {
+        Serial.printf("OTA IMAGE HTTP %d SIZE %d EXPECTED %lu\n", status, http.getSize(), manifest.size);
+        return false;
+    }
+    auto *stream = http.getStreamPtr();
+    if (stream == nullptr || !Update.begin(manifest.size, U_FLASH)) {
+        Serial.printf("OTA FLASH BEGIN ERROR %u\n", Update.getError());
         return false;
     }
     SHA256Builder hash;
@@ -111,7 +143,13 @@ bool installFirmware(const String &base, const Manifest &manifest) {
     unsigned long remaining = manifest.size;
     while (remaining > 0) {
         const size_t chunk = min(remaining, static_cast<unsigned long>(sizeof(buffer)));
-        if (http.getStream().readBytes(buffer, chunk) != chunk || Update.write(buffer, chunk) != chunk) {
+        if (!readExact(*stream, buffer, chunk)) {
+            Serial.printf("OTA IMAGE READ FAILED AT %lu\n", manifest.size - remaining);
+            Update.abort();
+            return false;
+        }
+        if (Update.write(buffer, chunk) != chunk) {
+            Serial.printf("OTA FLASH WRITE ERROR %u\n", Update.getError());
             Update.abort();
             return false;
         }
@@ -124,7 +162,11 @@ bool installFirmware(const String &base, const Manifest &manifest) {
         Update.abort();
         return false;
     }
-    return Update.end();
+    if (!Update.end()) {
+        Serial.printf("OTA FLASH END ERROR %u\n", Update.getError());
+        return false;
+    }
+    return true;
 }
 }
 
