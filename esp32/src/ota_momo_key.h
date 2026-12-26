@@ -1,4 +1,7 @@
 #pragma once
-// Disabled by default. Generate a distinct key on the owner's Mac with
-// esp32/tools/provision_momo_ota.py; commit ONLY this public-key header.
-constexpr char OTA_MOMO_PUBLIC_KEY[] = "";
+// Momo delegated OTA public key (not a secret).
+constexpr char OTA_MOMO_PUBLIC_KEY[] = R"PEM(-----BEGIN PUBLIC KEY-----
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEiU104hUQ7aX1OmitWFkqKKmtZdfC
+asRsM1D/LumW5XlSfAeoPWv6MyuNQYHmB1uJzvGVHjfnfC4PsJPYjq6DWA==
+-----END PUBLIC KEY-----
+)PEM";
