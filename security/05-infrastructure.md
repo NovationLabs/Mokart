@@ -18,7 +18,7 @@ Le CORS accepte maintenant une liste précise d'origines. Par défaut, ce sont l
 
 Le Postgres de production n'est plus publié sur la machine. L'API le joint par le réseau interne de Docker, comme avant. En développement, le port reste ouvert pour nos outils, mais seulement sur 127.0.0.1.
 
-L'API de production utilise maintenant Dockerfile.railway, sans reload et sans volume. C'est déjà ce qui tourne sur Railway, donc on aligne simplement les deux.
+L'API de production utilise maintenant api/Dockerfile (anciennement Dockerfile.railway), sans reload et sans volume. C'est déjà ce qui tourne sur Railway, donc on aligne simplement les deux.
 
 La documentation Swagger est coupée par défaut. Elle revient avec API_DOCS=true, ce qu'on a mis dans le docker-compose de développement.
 

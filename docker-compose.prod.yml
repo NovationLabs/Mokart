@@ -2,7 +2,7 @@ services:
   web:
     build:
       context: ./web
-      dockerfile: Dockerfile.prod
+      dockerfile: Dockerfile
     container_name: mokart-web-prod
     ports:
       - "8080:80"
@@ -13,8 +13,13 @@ services:
   api:
     build:
       context: ./api
-      dockerfile: Dockerfile.railway
+      dockerfile: Dockerfile
     container_name: mokart-api-prod
+    networks:
+      default:
+        # Même nom que sur Railway : app/nginx.conf envoie /api/ à cette adresse.
+        aliases:
+          - api.railway.internal
     ports:
       - "8081:5000"
     environment:
@@ -28,7 +33,7 @@ services:
   app:
     build:
       context: ./app
-      dockerfile: Dockerfile.prod
+      dockerfile: Dockerfile
     container_name: mokart-app-prod
     ports:
       - "8000:80"
