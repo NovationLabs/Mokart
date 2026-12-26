@@ -34,7 +34,7 @@ v=json.load(sys.stdin).get("metadata",{}).get("vulnerabilities",{})
 print(v.get("critical",0), v.get("high",0))')"
   critiques="${compte% *}"
   hautes="${compte#* }"
-  if [ "$critiques" -gt 0 ]; then
+  if [[ "$critiques" -gt 0 ]]; then
     resume "**$projet : $critiques vulnérabilité(s) critique(s) npm.**"
     (cd "$projet" && npm audit --omit=dev --audit-level=critical) || true
     echec=1

@@ -9,6 +9,11 @@ from pathlib import Path
 
 import pygame
 
+if __package__:
+    from .cli_paths import data_path
+else:
+    from cli_paths import data_path
+
 ROOT = Path(__file__).resolve().parent.parent
 GNSS_DEFAULT = ROOT / "data_test" / "gnss_20260719_141853.csv"
 CIRCUIT_OUT_DEFAULT = Path.home() / "circuit_out_1.csv"
@@ -30,7 +35,7 @@ GRAY = (140, 140, 140)
 
 def load_gnss(path):
     pts = []
-    with open(path) as f:
+    with data_path(path).open() as f:
         for r in csv.DictReader(f):
             try:
                 lat, lon = float(r["lat"]), float(r["lon"])
@@ -42,7 +47,7 @@ def load_gnss(path):
 
 def load_wkt_circuit(path):
     pts = []
-    with open(path) as f:
+    with data_path(path).open() as f:
         reader = csv.reader(f)
         next(reader, None)
         for row in reader:

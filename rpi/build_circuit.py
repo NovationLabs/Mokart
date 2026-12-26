@@ -28,13 +28,18 @@ import os
 import sys
 import uuid
 
+if __package__:
+    from .cli_paths import data_path
+else:
+    from cli_paths import data_path
+
 R_LAT = 110540.0
 R_LON = 111320.0
 
 
 def load_gnss(path):
     rows = []
-    with open(path) as f:
+    with data_path(path).open() as f:
         for r in csv.DictReader(f):
             try:
                 lat = float(r["lat"]); lon = float(r["lon"])
@@ -172,7 +177,7 @@ def build(files, k, width, min_lap_ratio):
 # ─── Sorties ──────────────────────────────────────────────────────────────────
 
 def write_csv(path, center, left, right):
-    with open(path, "w", newline="") as f:
+    with data_path(path).open("w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["# trajectoire"])
         w.writerow(["index", "x", "y"])
@@ -212,7 +217,7 @@ def write_svg(path, center, left, right):
         f'<circle cx="{center[0][0]:.2f}" cy="{center[0][1]:.2f}" r="{max(w,h)*0.012:.2f}" fill="#fff"/>',
         '</g></svg>',
     ]
-    with open(path, "w") as f:
+    with data_path(path, ".svg").open("w") as f:
         f.write("\n".join(svg))
 
 
@@ -251,7 +256,10 @@ def main():
 
     files = []
     for pat in args.files:
-        files.extend(sorted(glob.glob(pat)) or [pat])
+        pattern = data_path(pat)
+        if glob.has_magic(str(pattern.parent)):
+            raise ValueError("Wildcards are only supported in file names")
+        files.extend(sorted(pattern.parent.glob(pattern.name)) or [pattern])
 
     center, left, right, origin = build(files, args.points, args.width, args.min_lap_ratio)
 
