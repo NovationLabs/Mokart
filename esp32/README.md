@@ -91,3 +91,7 @@ manifeste peut répondre HTTP 204 tant qu’aucun paquet n’a été republié.
 - La **LED rouge** est le témoin matériel d’alimentation. La **LED bleue** est
   pilotée par le firmware sur GPIO2. Elle reste allumée quand l’accès Internet
   est vérifié, et s’éteint brièvement après chaque envoi de télémétrie réussi.
+
+## Délégation OTA Mokart dev
+
+Voir [la procédure Momo](OTA-MOMO.md) pour la migration propriétaire, la clé dédiée et le service de publication isolé.
