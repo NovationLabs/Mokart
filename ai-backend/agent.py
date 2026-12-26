@@ -146,7 +146,7 @@ async def main():
 
     while True:
         try:
-            user_input = input("\n> ").strip()
+            user_input = (await asyncio.to_thread(input, "\n> ")).strip()
             if not user_input:
                 continue
             if user_input.lower() in ["quit", "exit", "q"]:
