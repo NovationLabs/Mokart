@@ -116,7 +116,7 @@ services:
 
   ai-backend:
     build:
-      context: ./ai-backend
+      context: ./.agent/ai-backend
       dockerfile: Dockerfile
     container_name: mokart-ai-backend
     ports:
@@ -126,7 +126,7 @@ services:
 
   ai-front:
     build:
-      context: ./ai-front
+      context: ./.agent/ai-front
       dockerfile: Dockerfile
     container_name: mokart-ai-front
     ports:

@@ -7,7 +7,7 @@ echec=0
 python3 -m pip install --quiet --disable-pip-version-check "pip-audit==${PIP_AUDIT_VERSION}"
 resume "### Dépendances" ""
 
-for fichier in api/requirements.txt ai-front/requirements.txt; do
+for fichier in api/requirements.txt .agent/ai-front/requirements.txt; do
   if python3 -m pip_audit -r "$fichier" --progress-spinner off; then
     resume "$fichier : aucune vulnérabilité connue."
   else
@@ -17,12 +17,12 @@ for fichier in api/requirements.txt ai-front/requirements.txt; do
 done
 
 epingles="$OUTILS/ai-backend.txt"
-(cd ai-backend && uv export --frozen --no-dev --no-emit-project --no-hashes --format requirements-txt --quiet) \
+(cd .agent/ai-backend && uv export --frozen --no-dev --no-emit-project --no-hashes --format requirements-txt --quiet) \
   | grep -E '^[A-Za-z0-9]' | cut -d' ' -f1 > "$epingles"
 if python3 -m pip_audit --no-deps --disable-pip -r "$epingles" --progress-spinner off; then
-  resume "ai-backend/uv.lock : aucune vulnérabilité connue."
+  resume ".agent/ai-backend/uv.lock : aucune vulnérabilité connue."
 else
-  resume "**ai-backend/uv.lock : vulnérabilités connues, voir le log du job.**"
+  resume "**.agent/ai-backend/uv.lock : vulnérabilités connues, voir le log du job.**"
   echec=1
 fi
 

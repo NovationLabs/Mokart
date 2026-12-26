@@ -8,7 +8,7 @@
 | `app` | `app/` | Tableau de bord React et HUD |
 | `api` | `api/` | FastAPI, PostgreSQL et calcul de trajectoire |
 | `db` | `db/Dockerfile` sur Railway, `postgres:15-alpine` en Compose | PostgreSQL persistant |
-| `ai-backend`, `ai-front` | Dossiers homonymes | Agent et interface de chat |
+| `.agent/ai-backend`, `.agent/ai-front` | Dossiers homonymes | Agent et interface de chat |
 | `backup` | `backup/` | Export PostgreSQL vers R2, tâche planifiée |
 | `nocodb` | `.nocodb/` | Administration optionnelle, désactivée sur Railway |
 

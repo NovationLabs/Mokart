@@ -46,7 +46,7 @@ Mokart enregistre les sessions de karting et restitue la télémétrie dans le t
 | `api/` | API FastAPI, schéma initial `init.sql` et tests |
 | `db/` | Image PostgreSQL 15 utilisée sur Railway |
 | `rpi/`, `data_test/` | Acquisition, import GNSS/IMU et données de démonstration |
-| `ai-backend/`, `ai-front/` | Agent conversationnel et interface web |
+| `.agent/ai-backend/`, `.agent/ai-front/` | Agent conversationnel et interface web |
 | `backup/`, `.nocodb/` | Sauvegarde et restauration PostgreSQL, interface d’administration facultative |
 | `.github/workflows/`, `security/`, `docs/` | CI/CD, contrôles de sécurité et documentation |
 
