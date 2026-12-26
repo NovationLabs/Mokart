@@ -1,5 +1,4 @@
 #include <Arduino.h>
-#include <Adafruit_SSD1306.h>
 #include <HTTPClient.h>
 #include <Preferences.h>
 #include <WiFi.h>
@@ -62,15 +61,88 @@ ImuSample imuSample{};
 bool imuAvailable = false;
 unsigned long lastImuRead = 0;
 
-// 128x64 SSD1306, no dedicated reset pin; never reinitialize Wire.
-Adafruit_SSD1306 oled(128, 64, &Wire, -1, I2C_CLOCK_HZ, I2C_CLOCK_HZ);
+// SSD1306 128x64, fixed-width text only. Sending one 128-byte page at a
+// time avoids a graphics library and framebuffer, keeping the OTA image small.
 bool oledAvailable = false;
 unsigned long lastOledProbe = 0;
 uint8_t lastOledState = 0xFF;
 
+constexpr uint8_t DIGITS[10][5] = {
+    {0x3E,0x51,0x49,0x45,0x3E}, {0x00,0x42,0x7F,0x40,0x00},
+    {0x42,0x61,0x51,0x49,0x46}, {0x21,0x41,0x45,0x4B,0x31},
+    {0x18,0x14,0x12,0x7F,0x10}, {0x27,0x45,0x45,0x45,0x39},
+    {0x3C,0x4A,0x49,0x49,0x30}, {0x01,0x71,0x09,0x05,0x03},
+    {0x36,0x49,0x49,0x49,0x36}, {0x06,0x49,0x49,0x29,0x1E}
+};
+constexpr uint8_t LETTERS[26][5] = {
+    {0x7E,0x11,0x11,0x11,0x7E}, {0x7F,0x49,0x49,0x49,0x36},
+    {0x3E,0x41,0x41,0x41,0x22}, {0x7F,0x41,0x41,0x22,0x1C},
+    {0x7F,0x49,0x49,0x49,0x41}, {0x7F,0x09,0x09,0x09,0x01},
+    {0x3E,0x41,0x49,0x49,0x7A}, {0x7F,0x08,0x08,0x08,0x7F},
+    {0x00,0x41,0x7F,0x41,0x00}, {0x20,0x40,0x41,0x3F,0x01},
+    {0x7F,0x08,0x14,0x22,0x41}, {0x7F,0x40,0x40,0x40,0x40},
+    {0x7F,0x02,0x0C,0x02,0x7F}, {0x7F,0x04,0x08,0x10,0x7F},
+    {0x3E,0x41,0x41,0x41,0x3E}, {0x7F,0x09,0x09,0x09,0x06},
+    {0x3E,0x41,0x51,0x21,0x5E}, {0x7F,0x09,0x19,0x29,0x46},
+    {0x46,0x49,0x49,0x49,0x31}, {0x01,0x01,0x7F,0x01,0x01},
+    {0x3F,0x40,0x40,0x40,0x3F}, {0x1F,0x20,0x40,0x20,0x1F},
+    {0x3F,0x40,0x38,0x40,0x3F}, {0x63,0x14,0x08,0x14,0x63},
+    {0x07,0x08,0x70,0x08,0x07}, {0x61,0x51,0x49,0x45,0x43}
+};
+constexpr uint8_t COLON[5] = {0,0x36,0x36,0,0};
+constexpr uint8_t BLANK[5] = {0,0,0,0,0};
+
+const uint8_t *oledGlyph(char character) {
+    if (character >= 'A' && character <= 'Z') {
+        return LETTERS[character - 'A'];
+    }
+    if (character >= '0' && character <= '9') {
+        return DIGITS[character - '0'];
+    }
+    return character == ':' ? COLON : BLANK;
+}
+
+bool oledTransfer(uint8_t control, const uint8_t *data, size_t size) {
+    Wire.beginTransmission(OLED_ADDRESS);
+    const bool wrote = Wire.write(control) == 1 && Wire.write(data, size) == size;
+    const uint8_t error = Wire.endTransmission();
+    return wrote && error == 0;
+}
+
 bool probeOled() {
     Wire.beginTransmission(OLED_ADDRESS);
     return Wire.endTransmission() == 0;
+}
+
+bool initializeOled() {
+    // SSD1306 page addressing, 1/64 duty, internal charge pump, normal display.
+    constexpr uint8_t commands[] = {
+        0xAE,0xD5,0x80,0xA8,0x3F,0xD3,0x00,0x40,0x8D,0x14,
+        0x20,0x02,0xA1,0xC8,0xDA,0x12,0x81,0x7F,0xD9,0xF1,
+        0xDB,0x40,0xA4,0xA6,0xAF
+    };
+    return oledTransfer(0x00, commands, sizeof(commands));
+}
+
+bool drawOledRow(uint8_t page, const char *text) {
+    uint8_t pixels[128]{};
+    for (size_t col = 0; col + 5 < sizeof(pixels) && *text != '\0'; col += 6, ++text) {
+        const auto *glyph = oledGlyph(*text);
+        for (size_t i = 0; i < 5; ++i) {
+            pixels[col + i] = glyph[i];
+        }
+    }
+    const uint8_t address[] = {static_cast<uint8_t>(0xB0 | page), 0x00, 0x10};
+    if (!oledTransfer(0x00, address, sizeof(address))) {
+        return false;
+    }
+    // Stay below even a 32-byte Wire transmit buffer (control byte included).
+    for (size_t offset = 0; offset < sizeof(pixels); offset += 16) {
+        if (!oledTransfer(0x40, pixels + offset, 16)) {
+            return false;
+        }
+    }
+    return true;
 }
 
 void updateOled(bool force = false) {
@@ -78,8 +150,7 @@ void updateOled(bool force = false) {
     const uint8_t state = (wifiConnected ? 1 : 0) |
                           (internetConnected ? 2 : 0) |
                           (imuAvailable ? 4 : 0);
-    const bool probeDue = force || now - lastOledProbe >= OLED_RETRY_INTERVAL_MS;
-    if (probeDue) {
+    if (force || now - lastOledProbe >= OLED_RETRY_INTERVAL_MS) {
         lastOledProbe = now;
         if (!probeOled()) {
             if (oledAvailable) {
@@ -89,8 +160,7 @@ void updateOled(bool force = false) {
             return;
         }
         if (!oledAvailable) {
-            // periphBegin=false preserves the Wire pins and shared bus configuration.
-            oledAvailable = oled.begin(SSD1306_SWITCHCAPVCC, OLED_ADDRESS, false, false);
+            oledAvailable = initializeOled();
             if (!oledAvailable) {
                 Serial.println("OLED INIT ERROR");
                 return;
@@ -102,21 +172,20 @@ void updateOled(bool force = false) {
     if (!oledAvailable || state == lastOledState) {
         return;
     }
-    oled.clearDisplay();
-    oled.setTextColor(SSD1306_WHITE);
-    oled.setTextSize(2);
-    oled.setCursor(0, 0);
-    oled.print("MOKART");
-    oled.setTextSize(1);
-    oled.setCursor(0, 20);
-    oled.printf("Firmware v%u", static_cast<unsigned>(MOKART_OTA_VERSION));
-    oled.setCursor(0, 32);
-    oled.print(wifiConnected ? "WiFi: CONNECTED" : "WiFi: OFFLINE");
-    oled.setCursor(0, 42);
-    oled.print(internetConnected ? "Internet: OK" : "Internet: OFFLINE");
-    oled.setCursor(0, 52);
-    oled.print(imuAvailable ? "IMU: OK" : "IMU: NOT READY");
-    oled.display();
+    char version[22];
+    snprintf(version, sizeof(version), "FIRMWARE V%u", static_cast<unsigned>(MOKART_OTA_VERSION));
+    const char *rows[] = {
+        "MOKART", version, "", wifiConnected ? "WIFI: CONNECTED" : "WIFI: OFFLINE",
+        internetConnected ? "INTERNET: OK" : "INTERNET: OFFLINE",
+        imuAvailable ? "IMU: OK" : "IMU: NOT READY", "", ""
+    };
+    for (uint8_t page = 0; page < 8; ++page) {
+        if (!drawOledRow(page, rows[page])) {
+            oledAvailable = false;
+            Serial.println("OLED WRITE ERROR");
+            return;
+        }
+    }
     lastOledState = state;
 }
 

@@ -85,7 +85,7 @@ manifeste peut répondre HTTP 204 tant qu’aucun paquet n’a été republié.
   MPU-6050 (généralement à `0x68` ou `0x69`) et l’OLED (`0x3C`).
   Relier les deux modules au même bus, avec une masse commune et des niveaux
   I²C compatibles 3,3 V. Confirmer le recâblage avant toute publication OTA.
-  L’affichage est prévu pour un SSD1306 128×64 : logo texte MOKART, version
+  Le pilote texte SSD1306 128×64 natif utilise peu de mémoire : MOKART, version
   du firmware, état Wi-Fi, Internet et IMU. Si l’écran est absent, le firmware
   continue normalement et retente sa détection toutes les cinq secondes.
 - La **LED rouge** est le témoin matériel d’alimentation. La **LED bleue** est
