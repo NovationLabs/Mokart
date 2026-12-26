@@ -6,7 +6,7 @@ l’environnement de développement Mokart.
 
 | Fichier | Rôle |
 | --- | --- |
-| `esp32/src/main.cpp` | Wi-Fi, télémétrie, IMU, diagnostics I²C et LED |
+| `esp32/src/main.cpp` | Wi-Fi, télémétrie, IMU, OLED, diagnostics I²C et LED |
 | `esp32/src/ota.cpp` | Téléchargement HTTPS, vérification du manifeste et installation OTA |
 | `esp32/src/ota_key.h` | Clé publique de vérification installée dans le firmware |
 | `esp32/tools/package_ota.py` | Compilation, création du manifeste signé et publication |
@@ -81,8 +81,13 @@ manifeste peut répondre HTTP 204 tant qu’aucun paquet n’a été republié.
   les profils Wi-Fi 1, 2 et iPhone. Envoyer la commande, le SSID puis le mot de
   passe sur trois lignes. `KEY` suivi de la clé configure l’accès à la télémétrie.
 - `SCAN` liste les réseaux Wi-Fi. `I2C_SCAN` liste les adresses I²C. Le bus utilise
-  **SDA GPIO23** et **SCL GPIO22**. L’IMU MPU-6050 est généralement à `0x68`
-  et l’OLED de ce montage répond à `0x3C`. Le firmware détecte l’écran.
+  **SDA GPIO25 (D25)** et **SCL GPIO26 (D26)**, partagés par l’IMU
+  MPU-6050 (généralement à `0x68` ou `0x69`) et l’OLED (`0x3C`).
+  Relier les deux modules au même bus, avec une masse commune et des niveaux
+  I²C compatibles 3,3 V. Confirmer le recâblage avant toute publication OTA.
+  L’affichage est prévu pour un SSD1306 128×64 : logo texte MOKART, version
+  du firmware, état Wi-Fi, Internet et IMU. Si l’écran est absent, le firmware
+  continue normalement et retente sa détection toutes les cinq secondes.
 - La **LED rouge** est le témoin matériel d’alimentation. La **LED bleue** est
   pilotée par le firmware sur GPIO2. Elle reste allumée quand l’accès Internet
   est vérifié, et s’éteint brièvement après chaque envoi de télémétrie réussi.

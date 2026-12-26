@@ -1,4 +1,5 @@
 #include <Arduino.h>
+#include <Adafruit_SSD1306.h>
 #include <HTTPClient.h>
 #include <Preferences.h>
 #include <WiFi.h>
@@ -13,8 +14,12 @@ constexpr unsigned long CHECK_INTERVAL_MS = 5000;
 constexpr unsigned long RECONNECT_INTERVAL_MS = 10000;
 constexpr unsigned long SEND_INTERVAL_MS = 2000;
 constexpr unsigned long IMU_INTERVAL_MS = 1000;
-constexpr uint8_t IMU_SDA = 23;
-constexpr uint8_t IMU_SCL = 22;
+// The MPU-6050 and SSD1306 share the same physical I2C bus.
+constexpr uint8_t I2C_SDA = 25;
+constexpr uint8_t I2C_SCL = 26;
+constexpr uint32_t I2C_CLOCK_HZ = 100000;
+constexpr uint8_t OLED_ADDRESS = 0x3C;
+constexpr unsigned long OLED_RETRY_INTERVAL_MS = 5000;
 constexpr uint8_t IMU_WHO_AM_I = 0x75;
 constexpr uint8_t IMU_ACCEL_OUT = 0x3B;
 constexpr unsigned long OTA_INTERVAL_MS = 60000;
@@ -56,6 +61,64 @@ uint8_t imuAddress = 0;
 ImuSample imuSample{};
 bool imuAvailable = false;
 unsigned long lastImuRead = 0;
+
+// 128x64 SSD1306, no dedicated reset pin; never reinitialize Wire.
+Adafruit_SSD1306 oled(128, 64, &Wire, -1, I2C_CLOCK_HZ, I2C_CLOCK_HZ);
+bool oledAvailable = false;
+unsigned long lastOledProbe = 0;
+uint8_t lastOledState = 0xFF;
+
+bool probeOled() {
+    Wire.beginTransmission(OLED_ADDRESS);
+    return Wire.endTransmission() == 0;
+}
+
+void updateOled(bool force = false) {
+    const unsigned long now = millis();
+    const uint8_t state = (wifiConnected ? 1 : 0) |
+                          (internetConnected ? 2 : 0) |
+                          (imuAvailable ? 4 : 0);
+    const bool probeDue = force || now - lastOledProbe >= OLED_RETRY_INTERVAL_MS;
+    if (probeDue) {
+        lastOledProbe = now;
+        if (!probeOled()) {
+            if (oledAvailable) {
+                Serial.println("OLED DISCONNECTED");
+            }
+            oledAvailable = false;
+            return;
+        }
+        if (!oledAvailable) {
+            // periphBegin=false preserves the Wire pins and shared bus configuration.
+            oledAvailable = oled.begin(SSD1306_SWITCHCAPVCC, OLED_ADDRESS, false, false);
+            if (!oledAvailable) {
+                Serial.println("OLED INIT ERROR");
+                return;
+            }
+            Serial.println("OLED DETECTED AT 0x3C");
+            lastOledState = 0xFF;
+        }
+    }
+    if (!oledAvailable || state == lastOledState) {
+        return;
+    }
+    oled.clearDisplay();
+    oled.setTextColor(SSD1306_WHITE);
+    oled.setTextSize(2);
+    oled.setCursor(0, 0);
+    oled.print("MOKART");
+    oled.setTextSize(1);
+    oled.setCursor(0, 20);
+    oled.printf("Firmware v%u", static_cast<unsigned>(MOKART_OTA_VERSION));
+    oled.setCursor(0, 32);
+    oled.print(wifiConnected ? "WiFi: CONNECTED" : "WiFi: OFFLINE");
+    oled.setCursor(0, 42);
+    oled.print(internetConnected ? "Internet: OK" : "Internet: OFFLINE");
+    oled.setCursor(0, 52);
+    oled.print(imuAvailable ? "IMU: OK" : "IMU: NOT READY");
+    oled.display();
+    lastOledState = state;
+}
 
 bool readImuRegisters(uint8_t address, uint8_t reg, uint8_t *buffer, size_t length) {
     Wire.beginTransmission(address);
@@ -319,8 +382,9 @@ void setup() {
     pinMode(BLUE_LED, OUTPUT);
     digitalWrite(BLUE_LED, LOW);
     Serial.begin(115200);
-    Wire.begin(IMU_SDA, IMU_SCL, 100000);
+    Wire.begin(I2C_SDA, I2C_SCL, I2C_CLOCK_HZ);
     scanI2c();
+    updateOled(true);
     preferences.begin("mokart", false);
     for (size_t slot = 0; slot < WIFI_PROFILE_COUNT; ++slot) {
         auto &profile = wifiProfiles[slot];
@@ -403,5 +467,6 @@ void loop() {
             connectWifi(0);
         }
     }
+    updateOled();
     delay(20);
 }
