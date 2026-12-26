@@ -10,7 +10,16 @@ RUN apt-get update && apt-get install -y \
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY . /app
+COPY app.py ./
+COPY auth/ ./auth/
+COPY circuits/ ./circuits/
+COPY config/ ./config/
+COPY dashboard/ ./dashboard/
+COPY esp32_ota/ ./esp32_ota/
+COPY esp32_test/ ./esp32_test/
+COPY models/ ./models/
+COPY sessions/ ./sessions/
+COPY users/ ./users/
 
 EXPOSE 5000
 

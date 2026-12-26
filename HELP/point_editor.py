@@ -3,7 +3,11 @@ import tkinter as tk
 import csv
 import sys
 import math
-import os
+
+if __package__:
+    from .cli_paths import data_path
+else:
+    from cli_paths import data_path
 
 class PointEditor:
     def __init__(self, root, csv_file):
@@ -110,7 +114,7 @@ class PointEditor:
     def load_csv(self):
         current_section = None
 
-        with open(self.csv_file, 'r') as f:
+        with data_path(self.csv_file).open('r') as f:
             reader = csv.reader(f)
             for row in reader:
                 if not row:
@@ -348,7 +352,7 @@ class PointEditor:
             self.coords_mm_label.config(text=f"X: {x:.1f}mm, Y: {y:.1f}mm")
 
     def save_csv(self):
-        with open(self.csv_file, 'w', newline='') as csvfile:
+        with data_path(self.csv_file).open('w', newline='') as csvfile:
             writer = csv.writer(csvfile)
 
             # Trajectoire principale
@@ -374,7 +378,7 @@ if __name__ == "__main__":
         sys.exit(1)
 
     csv_file = sys.argv[1]
-    if not os.path.exists(csv_file):
+    if not data_path(csv_file).exists():
         print(f"Fichier introuvable: {csv_file}")
         sys.exit(1)
 

@@ -242,6 +242,18 @@ def rendu_markdown(s, referentiel):
     return "\n".join(lignes) + "\n"
 
 
+def report_path(value, suffixes=(), *, output=False):
+    path = Path(value).resolve()
+    roots = [Path.cwd(), ICI.parent.parent]
+    if output and os.getenv("RUNNER_TEMP"):
+        roots.append((Path(os.environ["RUNNER_TEMP"]) / "outils").resolve())
+    if not any(path.is_relative_to(root) for root in roots):
+        raise ValueError("Chemin hors du projet et du répertoire courant")
+    if suffixes and path.suffix.lower() not in suffixes:
+        raise ValueError("Extension de fichier invalide")
+    return path
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description="Calcule le score de cyber-conformité de Mokart")
     p.add_argument("--racine", default=str(ICI.parent.parent))
@@ -253,10 +265,10 @@ def main(argv=None):
     p.add_argument("--bloquer-critiques", action="store_true")
     a = p.parse_args(argv)
 
-    referentiel = json.loads(Path(a.referentiel).read_text(encoding="utf-8"))
-    chemin_decl = Path(a.declarations)
+    referentiel = json.loads(report_path(a.referentiel, (".json",)).read_text(encoding="utf-8"))
+    chemin_decl = report_path(a.declarations, (".json",))
     declarations = json.loads(chemin_decl.read_text(encoding="utf-8")) if chemin_decl.exists() else {}
-    resultats = evaluer(Path(a.racine).resolve(), referentiel, declarations, datetime.date.today())
+    resultats = evaluer(report_path(a.racine), referentiel, declarations, datetime.date.today())
     s = synthese(resultats, referentiel)
 
     if a.format == "json":
@@ -267,7 +279,7 @@ def main(argv=None):
         sortie = rendu_texte(s, referentiel)
 
     if a.sortie:
-        Path(a.sortie).write_text(sortie, encoding="utf-8")
+        report_path(a.sortie, (".json", ".txt", ".md"), output=True).write_text(sortie, encoding="utf-8")
     else:
         sys.stdout.write(sortie)
 

@@ -20,7 +20,8 @@
   "overrides": {
     "react-scripts": {
       "typescript": "^5.9.3"
-    }
+    },
+    "websocket-driver": "0.8.3"
   },
   "scripts": {
     "start": "react-scripts start",

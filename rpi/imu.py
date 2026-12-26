@@ -28,6 +28,11 @@ import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
 from matplotlib.animation import FuncAnimation
 
+if __package__:
+    from .cli_paths import data_path
+else:
+    from cli_paths import data_path
+
 HEADER     = 0x55
 TYPE_ACC   = 0x51
 TYPE_GYRO  = 0x52
@@ -279,7 +284,7 @@ def serial_reader_thread(ser, imu, cal, state: DashboardState, stop_event, log_f
     buf = bytearray()
     csv_f = None
     if log_file:
-        csv_f = open(log_file, "w")
+        csv_f = data_path(log_file).open("w")
         csv_f.write(IMUData.csv_header() + "\n")
 
     while not stop_event.is_set():
@@ -431,7 +436,7 @@ def read_imu(port, baud, log_file, skip_cal, cal_duration):
     buf = bytearray()
     csv_f = None
     if log_file:
-        csv_f = open(log_file, "w")
+        csv_f = data_path(log_file).open("w")
         csv_f.write(IMUData.csv_header() + "\n")
         print(f"Logging to {log_file}")
 
