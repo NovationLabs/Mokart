@@ -2,9 +2,7 @@ FROM python:3.12-slim
 
 WORKDIR /app
 
-RUN apt-get update && apt-get install -y \
-    gcc \
-    libpq-dev \
+RUN apt-get update && apt-get install -y --no-install-recommends gcc libpq-dev \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt .
@@ -21,6 +19,9 @@ COPY models/ ./models/
 COPY sessions/ ./sessions/
 COPY users/ ./users/
 
+RUN useradd --system --uid 10001 --no-create-home mokart
+USER mokart
+
 EXPOSE 5000
 
-CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "5000", "--reload"]
+CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "5000"]

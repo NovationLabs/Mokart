@@ -1,0 +1,17 @@
+FROM node:24-alpine
+
+WORKDIR /app
+
+RUN chown node:node /app
+USER node
+
+COPY package.json package-lock.json ./
+RUN npm ci --ignore-scripts
+
+COPY --chown=node:node tsconfig.json postcss.config.js tailwind.config.js ./
+COPY --chown=node:node src/ ./src/
+COPY --chown=node:node public/ ./public/
+
+EXPOSE 3000
+
+CMD ["npm", "start"]
