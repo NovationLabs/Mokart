@@ -1,5 +1,6 @@
 #include "ota.h"
 #include "ota_key.h"
+#include "ota_momo_key.h"
 
 #include <HTTPClient.h>
 #include <NetworkClientSecure.h>
@@ -53,6 +54,21 @@ bool readExact(NetworkClient &stream, uint8_t *buffer, size_t length) {
     return true;
 }
 
+bool verifySignature(const char *publicKey, size_t publicKeySize,
+                     const unsigned char *digest, const unsigned char *signature,
+                     size_t signatureSize) {
+    if (publicKey[0] == '\0') {
+        return false; // A fresh checkout has no delegated trust yet.
+    }
+    mbedtls_pk_context key;
+    mbedtls_pk_init(&key);
+    const bool valid = mbedtls_pk_parse_public_key(
+                           &key, reinterpret_cast<const unsigned char *>(publicKey), publicKeySize) == 0 &&
+                       mbedtls_pk_verify(&key, MBEDTLS_MD_SHA256, digest, 32, signature, signatureSize) == 0;
+    mbedtls_pk_free(&key);
+    return valid;
+}
+
 bool readManifest(const String &base, Manifest &manifest) {
     NetworkClientSecure tls;
     HTTPClient http;
@@ -96,12 +112,10 @@ bool readManifest(const String &base, Manifest &manifest) {
     hash.calculate();
     hash.getBytes(digest);
 
-    mbedtls_pk_context key;
-    mbedtls_pk_init(&key);
-    const bool valid = mbedtls_pk_parse_public_key(
-                           &key, reinterpret_cast<const unsigned char *>(OTA_PUBLIC_KEY), sizeof(OTA_PUBLIC_KEY)) == 0 &&
-                       mbedtls_pk_verify(&key, MBEDTLS_MD_SHA256, digest, sizeof(digest), signature, signatureSize) == 0;
-    mbedtls_pk_free(&key);
+    // Preserve the original owner trust anchor. The optional delegate is accepted
+    // only after an owner-signed migration has installed its actual public key.
+    const bool valid = verifySignature(OTA_PUBLIC_KEY, sizeof(OTA_PUBLIC_KEY), digest, signature, signatureSize) ||
+                      verifySignature(OTA_MOMO_PUBLIC_KEY, sizeof(OTA_MOMO_PUBLIC_KEY), digest, signature, signatureSize);
     if (!valid) {
         Serial.println("OTA MANIFEST SIGNATURE INVALID");
         return false;

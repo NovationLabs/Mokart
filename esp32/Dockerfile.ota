@@ -1,0 +1,10 @@
+# Build from the repository root. No key or token is passed as a build argument.
+FROM python:3.12-slim
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl git openssl \
+    && rm -rf /var/lib/apt/lists/* \
+    && pip install --no-cache-dir platformio==6.2.0
+COPY esp32/ ./esp32/
+# Dependency download occurs at image build time, without release credentials.
+RUN pio pkg install -d esp32
+CMD ["python3", "esp32/tools/railway_momo_ota.py"]
