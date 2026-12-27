@@ -45,7 +45,7 @@ Mokart enregistre les sessions de karting et restitue la télémétrie dans le t
 | `app/` | Tableau de bord et HUD React |
 | `api/` | API FastAPI, schéma initial `init.sql` et tests |
 | `db/` | Image PostgreSQL 15 utilisée sur Railway |
-| `rpi/`, `data_test/` | Acquisition, import GNSS/IMU et données de démonstration |
+| `.rpi/`, `data_test/` | Scripts Raspberry Pi archivés dans `.rpi/`, import GNSS/IMU et données de démonstration |
 | `.agent/ai-backend/`, `.agent/ai-front/` | Agent conversationnel et interface web |
 | `backup/`, `.nocodb/` | Sauvegarde et restauration PostgreSQL, interface d’administration facultative |
 | `.github/workflows/`, `security/`, `docs/` | CI/CD, contrôles de sécurité et documentation |
@@ -134,7 +134,7 @@ Pour le seul test de calcul HUD, lancer `PYTHONPATH=api python -m pytest api/tes
 - [CI/CD et couverture](docs/ci.md)
 - [Dette technique](docs/technical-debt.md)
 - [Rôles et permissions](docs/Roles_and_permissions.md)
-- [Installation Raspberry Pi](rpi/rpi_install.md)
+- [Installation Raspberry Pi](.rpi/rpi_install.md)
 
 ## Benchmarks consommation
 

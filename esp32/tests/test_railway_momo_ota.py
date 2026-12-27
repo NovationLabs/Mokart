@@ -80,5 +80,9 @@ def test_unarmed_and_wrong_service_do_not_publish(monkeypatch, capsys):
     assert "unarmed" in capsys.readouterr().out
     monkeypatch.setenv("MOKART_OTA_REQUEST", request())
     monkeypatch.setenv("RAILWAY_SERVICE_NAME", "api")
-    with pytest.raises(SystemExit, match="OTA job refused"):
+    monkeypatch.setenv("RAILWAY_GIT_COMMIT_SHA", COMMIT)
+    monkeypatch.setenv("RAILWAY_ENVIRONMENT_NAME", "dev")
+    monkeypatch.setenv("ESP32_OTA_MOMO_PUBLISH_KEY", "test-publish-key")
+    monkeypatch.setenv("ESP32_OTA_MOMO_SIGNING_PEM", "test-signing-pem")
+    with pytest.raises(SystemExit, match="Expected dedicated OTA service"):
         railway_momo_ota.main()

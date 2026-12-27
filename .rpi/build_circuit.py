@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reconstruit un circuit à partir de positions GPS multi-tours (rpi/data/*.csv).
+"""Reconstruit un circuit à partir de positions GPS multi-tours (.rpi/data/*.csv).
 
 Chaque session GNSS contient ~5 tours. On détecte les tours (porte = point le
 plus rapide, franchi à chaque tour), on rééchantillonne chaque tour par longueur
@@ -25,6 +25,7 @@ import csv
 import glob
 import math
 import os
+from pathlib import Path
 import sys
 import uuid
 
@@ -256,10 +257,16 @@ def main():
 
     files = []
     for pat in args.files:
-        pattern = data_path(pat)
-        if glob.has_magic(str(pattern.parent)):
+        supplied = Path(pat)
+        # Check the supplied parent, before resolve() adds the working directory.
+        if glob.has_magic(str(supplied.parent)):
             raise ValueError("Wildcards are only supported in file names")
-        files.extend(sorted(pattern.parent.glob(pattern.name)) or [pattern])
+        if glob.has_magic(supplied.name):
+            # Expand the filename glob first; each match keeps containment and suffix checks.
+            matches = sorted(supplied.parent.glob(supplied.name))
+            files.extend(data_path(match) for match in matches or [supplied])
+        else:
+            files.append(data_path(pat))
 
     center, left, right, origin = build(files, args.points, args.width, args.min_lap_ratio)
 

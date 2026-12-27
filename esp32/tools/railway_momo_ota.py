@@ -107,6 +107,8 @@ def main():
         check_floor(version, previous, expiry)
         output = PROJECT / ".ota" / str(version)
         signature = (output / "manifest").read_text(encoding="ascii").splitlines()[1]
+        if datetime.now(timezone.utc) >= expiry:
+            raise ReleaseRefused("Release window expired")
         publish(version, output / f"{version}.bin", signature, token)
     except ReleaseRefused as exc:
         raise SystemExit(f"OTA job refused: {exc}") from None

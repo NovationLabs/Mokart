@@ -1,6 +1,6 @@
 # 01 — Vue d'ensemble
 
-Mokart est un prototype de télémétrie pour le karting : position GNSS, mouvements IMU, temps au tour, trajectoire et analyse de session. `rpi/` contient les outils de collecte et d'ingestion ; `web/` présente le projet ; `app/` affiche le tableau de bord et le HUD ; `api/` sert les données.
+Mokart est un prototype de télémétrie pour le karting : position GNSS, mouvements IMU, temps au tour, trajectoire et analyse de session. `.rpi/` contient les outils de collecte et d'ingestion ; `web/` présente le projet ; `app/` affiche le tableau de bord et le HUD ; `api/` sert les données.
 
 ## Équipe et branches
 
@@ -19,7 +19,7 @@ L'équipe présentée dans le README : Léo Gregori, Clément Dorge, Selim Bouas
 
 NocoDB est conservé dans `.nocodb/`, mais son service Railway est désactivé dans les deux environnements. Ses domaines doivent rester derrière Cloudflare Access lors d'une réactivation. Voir [docs/railway.md](../docs/railway.md).
 
-Les services IA sont archivés sous `.agent/` et ne sont plus déployés.
+Les services IA sont archivés sous `.agent/` et ne sont plus déployés. Les scripts Raspberry Pi sont archivés sous `.rpi/`.
 
 ## État du produit
 

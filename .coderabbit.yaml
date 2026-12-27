@@ -2,6 +2,8 @@ reviews:
   review_status: false
   path_filters:
     - "!.agent/**"
+    - "!.rpi/**"
+    - "!rpi/**"
     - "!ai-front/**"
     - "!ai-backend/**"
     - "!HELP/**"

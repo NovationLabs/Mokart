@@ -2,7 +2,7 @@
 
 État du code vérifié le 14 novembre 2026 sur `92-repository-cleanup` (issue #92). Cette documentation décrit le dépôt ; l'état instantané des services et des secrets se vérifie dans Railway et Cloudflare.
 
-Mokart réunit la vitrine `web/`, le tableau de bord `app/`, l'API FastAPI `api/`, PostgreSQL, l'agent IA (`.agent/ai-backend/`, `.agent/ai-front/`) et les outils embarqués `rpi/`. Le déploiement utilise Railway, avec les branches `dev` et `production`.
+Mokart réunit la vitrine `web/`, le tableau de bord `app/`, l'API FastAPI `api/`, PostgreSQL, l'agent IA (`.agent/ai-backend/`, `.agent/ai-front/`) et les outils embarqués archivés `.rpi/`. Le déploiement utilise Railway, avec les branches `dev` et `production`.
 
 | Fichier | Sujet |
 | --- | --- |

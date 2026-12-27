@@ -8,7 +8,7 @@ docker compose up -d --build
 docker compose ps
 ```
 
-Le `.env.example` fournit les noms de variables de la base, de l'API, de NocoDB et des sauvegardes. Adapter les valeurs avant le démarrage ; les valeurs d'exemple ne sont pas des secrets utilisables en production. Le module GPS `rpi/PON_gps.py` lit séparément `NTRIP_USER` et `NTRIP_PASS`.
+Le `.env.example` fournit les noms de variables de la base, de l'API, de NocoDB et des sauvegardes. Adapter les valeurs avant le démarrage ; les valeurs d'exemple ne sont pas des secrets utilisables en production. Le module GPS `.rpi/PON_gps.py` lit séparément `NTRIP_USER` et `NTRIP_PASS`.
 
 | Service local | Adresse |
 | --- | --- |
@@ -21,7 +21,7 @@ Le `.env.example` fournit les noms de variables de la base, de l'API, de NocoDB 
 
 ## Données GPS et HUD
 
-`rpi/build_circuit.py` reconstruit un circuit à partir de `rpi/data/gnss_*.csv`. `rpi/ingest_session.py` peut produire du SQL pour insérer une session et ses capteurs. Voir [07-circuit-reconstruction.md](07-circuit-reconstruction.md) pour la commande et l'origine GPS ; utiliser la même origine lors de l'ingestion. Ces opérations ne sont pas automatiques au démarrage de Compose.
+`.rpi/build_circuit.py` reconstruit un circuit à partir de `.rpi/data/gnss_*.csv`. `.rpi/ingest_session.py` peut produire du SQL pour insérer une session et ses capteurs. Voir [07-circuit-reconstruction.md](07-circuit-reconstruction.md) pour la commande et l'origine GPS ; utiliser la même origine lors de l'ingestion. Ces opérations ne sont pas automatiques au démarrage de Compose.
 
 ## CI et branches
 

@@ -10,8 +10,24 @@ import pytest
 from esp32.tools import package_ota
 from HELP.cli_paths import data_path as helper_path
 from HELP.wkt_to_gpsvisualizer import load_wkt_lonlat, write_gpsvis
-from rpi.cli_paths import data_path
 from security.grc.mokart_grc import report_path
+
+RPI_DIR = Path(__file__).resolve().parents[2] / ".rpi"
+
+
+def load_rpi(name):
+    """Load an archived Raspberry Pi script; the .rpi folder is not a valid package name."""
+    import importlib.util
+
+    if str(RPI_DIR) not in sys.path:
+        sys.path.insert(0, str(RPI_DIR))
+    spec = importlib.util.spec_from_file_location(f"mokart_rpi_{name}", RPI_DIR / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+data_path = load_rpi("cli_paths").data_path
 
 
 @pytest.mark.parametrize("validate", [data_path, helper_path, report_path])
@@ -191,7 +207,7 @@ def test_grc_reports_for_empty_project(tmp_path, monkeypatch):
 def test_reconstruct_and_ingest_telemetry(tmp_path, monkeypatch):
     import math
 
-    from rpi import build_circuit, ingest_session
+    build_circuit, ingest_session = load_rpi("build_circuit"), load_rpi("ingest_session")
 
     monkeypatch.chdir(tmp_path)
     with Path("gnss_1.csv").open("w") as stream:
@@ -216,18 +232,53 @@ def test_historical_circuit_path(tmp_path, monkeypatch):
 
 
 def test_circuit_rejects_directory_globs(monkeypatch):
-    from rpi import build_circuit
+    build_circuit = load_rpi("build_circuit")
 
     monkeypatch.setattr(sys, "argv", ["build_circuit", "track*/input.csv"])
     with pytest.raises(ValueError, match="Wildcards"):
         build_circuit.main()
 
 
+
+def test_circuit_expands_filename_globs(tmp_path, monkeypatch):
+    import math
+
+    build_circuit = load_rpi("build_circuit")
+    monkeypatch.chdir(tmp_path)
+    with Path("gnss_1.csv").open("w") as stream:
+        stream.write("lat,lon,speed_kmh\n")
+        for i in range(1200):
+            angle = i * math.tau / 300
+            stream.write(f"{48 + math.sin(angle) / 1000},{2 + math.cos(angle) / 1000},40\n")
+    for pattern in ("gnss_*", "gnss_*.c[sv][sv]"):
+        Path("circuit_reconstructed.csv").unlink(missing_ok=True)
+        monkeypatch.setattr(sys, "argv", ["build_circuit", pattern])
+        build_circuit.main()
+        assert "# trajectoire" in Path("circuit_reconstructed.csv").read_text()
+
+
+def test_circuit_allows_glob_characters_in_working_directory(tmp_path, monkeypatch):
+    import math
+
+    build_circuit = load_rpi("build_circuit")
+    work = tmp_path / "track[1]"
+    work.mkdir()
+    monkeypatch.chdir(work)
+    with Path("gnss_1.csv").open("w") as stream:
+        stream.write("lat,lon,speed_kmh\n")
+        for i in range(1200):
+            angle = i * math.tau / 300
+            stream.write(f"{48 + math.sin(angle) / 1000},{2 + math.cos(angle) / 1000},40\n")
+    monkeypatch.setattr(sys, "argv", ["build_circuit", "gnss_1.csv"])
+    build_circuit.main()
+    assert "# trajectoire" in Path("circuit_reconstructed.csv").read_text()
+
+
 @pytest.mark.parametrize("module", ["build_circuit", "ingest_session", "visualize_gnss_circuit_2d"])
 def test_standalone_csv_validation(module, monkeypatch):
     import runpy
 
-    folder = Path(__file__).resolve().parents[2] / ("HELP" if module.startswith("visualize") else "rpi")
+    folder = Path(__file__).resolve().parents[2] / ("HELP" if module.startswith("visualize") else ".rpi")
     monkeypatch.syspath_prepend(str(folder))
     monkeypatch.delitem(sys.modules, "cli_paths", raising=False)
     monkeypatch.setitem(sys.modules, "pygame", object())

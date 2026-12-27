@@ -33,7 +33,6 @@ test.each([
   [{}, { phone: 123 }],
   [{ access_token: 'a'.repeat(4093) + '.b.c' }, {}],
   [{ expires_at: Infinity }, {}],
-  [{}, { user_metadata: { kart: '<img>' } }],
   [{ access_token: 'invalid' }, {}],
   [{ expires_at: 1 }, {}],
   [{ token_type: 'other' }, {}],
@@ -68,10 +67,24 @@ test('round-trips every printable ASCII character and all hex escape digits', ()
   let printable = '';
   for (let code = 32; code < 127; code++) {
     const ch = String.fromCharCode(code);
-    if (ch !== '<' && ch !== '>') printable += ch;
+    printable += ch;
   }
   // U+FFFF, U+AAAA, U+5555, U+0000-free mix cover every hex digit in the escapes.
   const profile = { ...user, username: printable, first_name: '\uffff\uaaaa\u5555\u1234', last_name: '\u6789\ubcde' };
   storeLogin({ session, user: profile });
   expect(JSON.parse(localStorage.getItem('mokart_user'))).toEqual(profile);
+});
+
+test('stores profile text accepted by the API, including angle brackets', () => {
+  const profile = {
+    ...user,
+    username: 'pilote<1>',
+    first_name: 'Léa <L>',
+    last_name: 'Martin >',
+    phone: '<0600000000>',
+    user_metadata: { kart: 'RT8 <2026>' },
+  };
+  storeLogin({ session, user: profile });
+  expect(JSON.parse(localStorage.getItem('mokart_user'))).toEqual(profile);
+  expect(localStorage.getItem('mokart_user')).toContain('RT8 <2026>');
 });

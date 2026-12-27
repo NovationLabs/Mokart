@@ -140,6 +140,9 @@ def main():
     urgent = issue_count("SECURITY", "BLOCKER,HIGH")
     passed = measures.get("alert_status") == "OK"
 
+    if not analysis_matches(sha):
+        raise RuntimeError("SonarQube analysis changed during collection; no mixed report posted")
+
     previous = read_previous()
     rating_map = {
         "SECURITY": rating(measures, "security_rating"),

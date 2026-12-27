@@ -83,9 +83,9 @@ def _build_hud_frames(rows, dt_s: float, g_scale: float):
       aberrants (> SPEED_MAX_KMH) et lissage exponentiel pour une aiguille propre.
     - G : gx = latéral (imu_ay), gy = longitudinal (imu_ax).
     - tour : porte = frame la plus rapide (sur une ligne droite, franchie chaque
-      tour) — même méthode robuste que rpi/build_circuit.py, insensible au point
+      tour) — même méthode robuste que .rpi/build_circuit.py, insensible au point
       de départ (out-lap / paddock).
-    - delta : porté de rpi/prototype_pi.py::LapManager — écart du temps courant vs
+    - delta : porté de .rpi/prototype_pi.py::LapManager — écart du temps courant vs
       le tour de référence à la même progression.
     """
     n = len(rows)

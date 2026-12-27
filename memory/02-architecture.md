@@ -24,4 +24,4 @@ En local : vitrine `localhost:8080`, app `localhost:8000`, API `localhost:8081`,
 
 ## Flux de télémétrie
 
-Les scripts `rpi/` collectent ou transforment les traces GNSS et IMU. `rpi/ingest_session.py` et `rpi/build_circuit.py` peuvent générer du SQL pour remplir une base locale. L'API lit les sessions et calcule des statistiques, trajectoires et frames HUD. Le HUD de `app/` récupère ces frames et les rejoue ; il ne reçoit pas encore un flux temps réel du kart.
+Les scripts `.rpi/` collectent ou transforment les traces GNSS et IMU. `.rpi/ingest_session.py` et `.rpi/build_circuit.py` peuvent générer du SQL pour remplir une base locale. L'API lit les sessions et calcule des statistiques, trajectoires et frames HUD. Le HUD de `app/` récupère ces frames et les rejoue ; il ne reçoit pas encore un flux temps réel du kart.

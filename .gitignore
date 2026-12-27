@@ -7,7 +7,7 @@ package-lock.json
 !app/package-lock.json
 !web/package-lock.json
 build
-rpi/imu_data.csv
+.rpi/imu_data.csv
 .venv
 .security-tools
 .coverage

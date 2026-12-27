@@ -10,9 +10,9 @@ include =
     api/*
     esp32/tools/*
     security/grc/*
-    rpi/cli_paths.py
-    rpi/build_circuit.py
-    rpi/ingest_session.py
+    .rpi/cli_paths.py
+    .rpi/build_circuit.py
+    .rpi/ingest_session.py
     HELP/cli_paths.py
     HELP/point_editor.py
     HELP/visualize_gnss_circuit_2d.py

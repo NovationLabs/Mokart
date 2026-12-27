@@ -29,7 +29,7 @@ function checkedString(value: unknown, pattern: RegExp, limit: number): string {
 }
 
 function profileField(value?: string | null) {
-  return value == null ? value : checkedString(value, /^[^<>]*$/, 256);
+  return value == null ? value : checkedString(value, /^[\s\S]*$/, 256);
 }
 
 // Keep the field checks above as the validation boundary. Re-emit ASCII as literal
@@ -64,7 +64,9 @@ function asciiLiteral(code: number): string | undefined {
     case 57: return '9';
     case 58: return ':';
     case 59: return ';';
+    case 60: return '<';
     case 61: return '=';
+    case 62: return '>';
     case 63: return '?';
     case 64: return '@';
     case 65: return 'A';
@@ -191,7 +193,7 @@ export function storeLogin({ session, user }: AuthResponse) {
     id: checkedString(user.id, /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i, 36),
     email: checkedString(user.email, /^[^\s@<>]+@[^\s@<>]+$/, 254),
     role,
-    username: checkedString(user.username, /^[^<>]*$/, 256),
+    username: checkedString(user.username, /^[\s\S]*$/, 256),
     first_name: profileField(user.first_name),
     last_name: profileField(user.last_name),
     phone: profileField(user.phone),
