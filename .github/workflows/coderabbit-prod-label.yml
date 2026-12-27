@@ -1,0 +1,30 @@
+name: CodeRabbit prod review label
+
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review]
+    branches:
+      - production
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  label:
+    if: github.head_ref == 'dev'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ensure and apply prod-review label
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          gh label create "prod-review" \
+            --repo "${{ github.repository }}" \
+            --description "Trigger CodeRabbit review on dev to production PRs" \
+            --color "0E8A16" \
+            --force
+          gh pr edit "$PR_NUMBER" \
+            --repo "${{ github.repository }}" \
+            --add-label "prod-review"
