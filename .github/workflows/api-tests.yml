@@ -47,12 +47,13 @@ jobs:
         env:
           PYTHONPATH: api
           MOKART_TEST_DATABASE_URL: postgresql://mokart_test:mokart_test@127.0.0.1:${{ job.services.postgres.ports[5432] }}/mokart_test
-        run: python -m coverage run --rcfile=api/.coveragerc -m pytest api/tests --junitxml=api/junit.xml
+        run: python -m coverage run --rcfile=api/.coveragerc -m pytest api/tests esp32/tests --junitxml=api/junit.xml
       - name: Generate coverage reports
         if: ${{ !cancelled() && hashFiles('.coverage') != '' }}
         run: |
           python -m coverage report --rcfile=api/.coveragerc
           python -m coverage xml --rcfile=api/.coveragerc
+          python .github/scripts/sonar_coverage_paths.py api/coverage.xml
       - name: Upload API test reports
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
