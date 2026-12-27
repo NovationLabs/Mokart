@@ -1,0 +1,8 @@
+
+**/.env*
+**/*.pem
+**/*.key
+**/.git
+**/__pycache__
+**/.venv
+**/node_modules

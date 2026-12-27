@@ -275,7 +275,7 @@ class TrajectoryOptimizer:
         arc_norm = arc_lengths / total_length
 
         # Filtrer les points dupliqués pour garantir une séquence strictement croissante
-        unique_indices = np.concatenate([[0], np.where(np.diff(arc_norm) > 1e-10)[0] + 1])
+        unique_indices = np.concatenate([[0], np.nonzero(np.diff(arc_norm) > 1e-10)[0] + 1])
         arc_norm_unique = arc_norm[unique_indices]
         pts_unique = pts[unique_indices]
 

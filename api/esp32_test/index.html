@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ESP32 | Mokart dev</title>
+  <style>
+    body { font: 16px system-ui, sans-serif; max-width: 38rem; margin: 3rem auto; padding: 0 1rem; color: #1b2635; }
+    dl { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; padding: 1rem; background: #f0f4f7; }
+    [hidden] { display: none !important; }
+    dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: bold; }
+    #status { margin: 1.5rem 0; }
+  </style>
+</head>
+<body>
+  <h1>ESP32 · Mokart dev</h1>
+  <p id="status" role="status">En attente de l’ESP32…</p>
+  <dl id="measurements" hidden>
+    <dt>Heure ESP32</dt><dd id="clock">—</dd>
+    <dt>Signal Wi-Fi</dt><dd id="signal">—</dd>
+    <dt>Temps de fonctionnement</dt><dd id="uptime">—</dd>
+    <dt>Dernière réception</dt><dd id="received">—</dd>
+    <dt>MPU-6050</dt><dd id="imu-status">—</dd>
+    <dt>Accélération X / Y / Z (g)</dt><dd id="accel">—</dd>
+    <dt>Rotation X / Y / Z (°/s)</dt><dd id="gyro">—</dd>
+    <dt>Température IMU</dt><dd id="imu-temp">—</dd>
+  </dl>
+  <script>
+    const status = document.getElementById('status');
+    const measurements = document.getElementById('measurements');
+    const set = (id, value) => { document.getElementById(id).textContent = value; };
+    const formatTime = value => new Date(value).toLocaleString();
+
+    async function refresh() {
+      try {
+        const response = await fetch('/esp32-test/data', { cache: 'no-store' });
+        if (!response.ok) throw new Error('API unavailable');
+        const { sample } = await response.json();
+        measurements.hidden = !sample;
+        if (!sample) {
+          status.textContent = 'En attente de l’ESP32…';
+        } else {
+          const age = Math.max(0, Math.floor((Date.now() - Date.parse(sample.received_at)) / 1000));
+          status.textContent = age < 15 ? `● ESP32 en ligne (${age} s)` : `○ ESP32 hors ligne (${age} s)`;
+          set('clock', formatTime(sample.device_time));
+          set('signal', `${sample.rssi_dbm} dBm`);
+          set('uptime', `${sample.uptime_s} s`);
+          set('received', formatTime(sample.received_at));
+          const imu = sample.imu;
+          const axes = values => values.map(value => value.toFixed(2)).join(' / ');
+          set('imu-status', imu ? 'Détecté' : 'Non détecté');
+          set('accel', imu ? axes([imu.ax_g, imu.ay_g, imu.az_g]) : '—');
+          set('gyro', imu ? axes([imu.gx_dps, imu.gy_dps, imu.gz_dps]) : '—');
+          set('imu-temp', imu ? `${imu.temperature_c.toFixed(1)} °C` : '—');
+        }
+      } catch {
+        status.textContent = 'API indisponible.';
+      }
+      setTimeout(refresh, 1000);
+    }
+
+    refresh();
+  </script>
+</body>
+</html>

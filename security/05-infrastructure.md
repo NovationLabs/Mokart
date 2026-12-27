@@ -18,7 +18,7 @@ Le CORS accepte maintenant une liste précise d'origines. Par défaut, ce sont l
 
 Le Postgres de production n'est plus publié sur la machine. L'API le joint par le réseau interne de Docker, comme avant. En développement, le port reste ouvert pour nos outils, mais seulement sur 127.0.0.1.
 
-L'API de production utilise maintenant Dockerfile.railway, sans reload et sans volume. C'est déjà ce qui tourne sur Railway, donc on aligne simplement les deux.
+L'API de production utilise maintenant api/Dockerfile (anciennement Dockerfile.railway), sans reload et sans volume. C'est déjà ce qui tourne sur Railway, donc on aligne simplement les deux.
 
 La documentation Swagger est coupée par défaut. Elle revient avec API_DOCS=true, ce qu'on a mis dans le docker-compose de développement.
 
@@ -28,4 +28,4 @@ L'API et les trois nginx envoient maintenant les en-têtes de base. Ils empêche
 
 On n'a pas mis de politique CSP complète sur les scripts. Elle bloquerait sûrement Three.js ou les styles en ligne, et il faut la tester page par page. C'est la prochaine étape logique pour se protéger des failles XSS.
 
-Sur Railway, il faut vérifier que db et ai-backend n'ont bien aucun domaine public. Notre doc le dit, c'est juste à contrôler dans l'interface.
+Sur Railway, il faut vérifier que db n'a bien aucun domaine public. Notre doc le dit, c'est juste à contrôler dans l'interface.

@@ -21,11 +21,9 @@ env:
   PROD_API_URL: ${{ vars.PROD_API_URL || 'https://api.mokart.fr' }}
   PROD_APP_URL: ${{ vars.PROD_APP_URL || 'https://app.mokart.fr' }}
   PROD_WEB_URL: ${{ vars.PROD_WEB_URL || 'https://mokart.fr' }}
-  PROD_AI_URL: ${{ vars.PROD_AI_URL || 'https://ai.mokart.fr' }}
   DEV_API_URL: ${{ vars.DEV_API_URL || 'https://api-dev.mokart.fr' }}
   DEV_APP_URL: ${{ vars.DEV_APP_URL || 'https://app-dev.mokart.fr' }}
   DEV_WEB_URL: ${{ vars.DEV_WEB_URL || 'https://dev.mokart.fr' }}
-  DEV_AI_URL: ${{ vars.DEV_AI_URL || 'https://ai-dev.mokart.fr' }}
 
 jobs:
   porte:
@@ -76,9 +74,9 @@ jobs:
           ENVIRONNEMENT: ${{ steps.cible.outputs.nom }}
         run: |
           if [ "$ENVIRONNEMENT" = "production" ]; then
-            export API_URL="$PROD_API_URL" APP_URL="$PROD_APP_URL" WEB_URL="$PROD_WEB_URL" AI_URL="$PROD_AI_URL"
+            export API_URL="$PROD_API_URL" APP_URL="$PROD_APP_URL" WEB_URL="$PROD_WEB_URL"
           else
-            export API_URL="$DEV_API_URL" APP_URL="$DEV_APP_URL" WEB_URL="$DEV_WEB_URL" AI_URL="$DEV_AI_URL"
+            export API_URL="$DEV_API_URL" APP_URL="$DEV_APP_URL" WEB_URL="$DEV_WEB_URL"
           fi
           security/cd/verifier.sh
       - name: Ouvrir une issue en cas d'écart

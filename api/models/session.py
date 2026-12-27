@@ -1,5 +1,5 @@
 from typing import List, Optional
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 from datetime import datetime
 from uuid import UUID
 
@@ -29,6 +29,11 @@ class SensorData(BaseModel):
 
     class Config:
         from_attributes = True
+
+    @field_validator("session_id", mode="before")
+    @classmethod
+    def normalize_session_id(cls, value):
+        return str(value) if isinstance(value, UUID) else value
 
 class TrajectoryPoint(BaseModel):
     x: float

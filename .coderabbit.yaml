@@ -1,0 +1,21 @@
+reviews:
+  review_status: false
+  path_filters:
+    - "!.agent/**"
+    - "!.rpi/**"
+    - "!rpi/**"
+    - "!ai-front/**"
+    - "!ai-backend/**"
+    - "!HELP/**"
+    - "!**/*.md"
+    - "!**/*.lock"
+    - "!**/package-lock.json"
+    - "!**/.dockerignore"
+    - "!**/.gitignore"
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches:
+      - "^production$"
+    labels:
+      - "prod-review"

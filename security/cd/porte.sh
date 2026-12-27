@@ -3,7 +3,7 @@ set -euo pipefail
 RACINE="$(git rev-parse --show-toplevel)"
 cd "$RACINE"
 
-[ -f .env ] || cp .env.example .env
+[[ -f .env ]] || cp .env.example .env
 nettoyer() {
   docker compose -f docker-compose.prod.yml logs --tail=50 api || true
   docker compose -f docker-compose.prod.yml down -v >/dev/null 2>&1 || true

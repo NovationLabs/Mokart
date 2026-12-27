@@ -269,29 +269,30 @@ INSERT INTO users (id, username, email, password_hash, first_name, last_name, ph
 VALUES ('550e8400-e29b-41d4-a716-446655440001', 'pilot', 'pilot@mokart.com', 'hash', 'Jean', 'Pilot', '0612345678', 'SodiKart RT8', 'admin', TRUE, NOW(), NOW())
 ON CONFLICT DO NOTHING;
 
+-- Seed accounts have no usable password until provisioned individually.
 -- User admin par défaut
 INSERT INTO users (id, username, email, password_hash, first_name, last_name, phone, role, is_active, created_at, updated_at)
-VALUES ('550e8400-e29b-41d4-a716-446655440999', 'admin', 'admin@mokart.com', '$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewdBPj6ukx.LrUpm', 'Admin', 'Mokart', '0600000000', 'admin', TRUE, NOW(), NOW())
+VALUES ('550e8400-e29b-41d4-a716-446655440999', 'admin', 'admin@mokart.com', '!disabled', 'Admin', 'Mokart', '0600000000', 'admin', TRUE, NOW(), NOW())
 ON CONFLICT (username) DO NOTHING;
 
 -- Commissaire de piste
 INSERT INTO users (id, username, email, password_hash, first_name, last_name, phone, role, is_active, license_number, created_at, updated_at)
-VALUES ('550e8400-e29b-41d4-a716-446655440998', 'commissaire', 'commissaire@mokart.com', '$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewdBPj6ukx.LrUpm', 'Pierre', 'Commissaire', '0611111111', 'commissaire', TRUE, 'COMM001', NOW(), NOW())
+VALUES ('550e8400-e29b-41d4-a716-446655440998', 'commissaire', 'commissaire@mokart.com', '!disabled', 'Pierre', 'Commissaire', '0611111111', 'commissaire', TRUE, 'COMM001', NOW(), NOW())
 ON CONFLICT (username) DO NOTHING;
 
 -- Mécanicien
 INSERT INTO users (id, username, email, password_hash, first_name, last_name, phone, role, is_active, created_at, updated_at)
-VALUES ('550e8400-e29b-41d4-a716-446655440997', 'mechanic', 'mechanic@mokart.com', '$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewdBPj6ukx.LrUpm', 'Paul', 'Mécanicien', '0622222222', 'mechanic', TRUE, NOW(), NOW())
+VALUES ('550e8400-e29b-41d4-a716-446655440997', 'mechanic', 'mechanic@mokart.com', '!disabled', 'Paul', 'Mécanicien', '0622222222', 'mechanic', TRUE, NOW(), NOW())
 ON CONFLICT (username) DO NOTHING;
 
 -- Instructeur
 INSERT INTO users (id, username, email, password_hash, first_name, last_name, phone, role, is_active, license_number, license_expiry, created_at, updated_at)
-VALUES ('550e8400-e29b-41d4-a716-446655440996', 'instructor', 'instructor@mokart.com', '$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewdBPj6ukx.LrUpm', 'Jacques', 'Instructeur', '0633333333', 'instructor', TRUE, 'INST001', '2025-12-31', NOW(), NOW())
+VALUES ('550e8400-e29b-41d4-a716-446655440996', 'instructor', 'instructor@mokart.com', '!disabled', 'Jacques', 'Instructeur', '0633333333', 'instructor', TRUE, 'INST001', '2025-12-31', NOW(), NOW())
 ON CONFLICT (username) DO NOTHING;
 
 -- Spectateur
 INSERT INTO users (id, username, email, password_hash, first_name, last_name, phone, role, is_active, created_at, updated_at)
-VALUES ('550e8400-e29b-41d4-a716-446655440995', 'spectator', 'spectator@mokart.com', '$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewdBPj6ukx.LrUpm', 'Marie', 'Spectatrice', '0644444444', 'spectator', TRUE, NOW(), NOW())
+VALUES ('550e8400-e29b-41d4-a716-446655440995', 'spectator', 'spectator@mokart.com', '!disabled', 'Marie', 'Spectatrice', '0644444444', 'spectator', TRUE, NOW(), NOW())
 ON CONFLICT (username) DO NOTHING;
 
 INSERT INTO sessions (id, user_id, circuit_id, kart, created_at)

@@ -4,7 +4,7 @@
 
 ## Données et produit
 
-- `rpi/kart.py` n'envoie pas encore les mesures réelles des capteurs à l'API ; la chaîne RPi → réseau → session live reste à construire.
+- `.rpi/kart.py` n'envoie pas encore les mesures réelles des capteurs à l'API ; la chaîne RPi → réseau → session live reste à construire.
 - Le HUD téléphone rejoue des frames issues d'une session stockée. Aucun flux live n'alimente `useTelemetryFrames.ts`.
 - `api/dashboard/routes.py` génère encore des données synthétiques ; `SessionsPage` lit `app/src/data/mock.ts`. Les autres pages doivent être évaluées par source de données avant d'être déclarées intégrées.
 - L'agent IA est un chat séparé ; aucun accès métier aux sessions PostgreSQL n'est configuré dans son code.

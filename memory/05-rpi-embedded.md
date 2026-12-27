@@ -1,15 +1,15 @@
 # 05 — Embarqué (RPi, capteurs, volant 3D)
 
-État vérifié le 14 novembre 2026. **Aucun script `rpi/` n'est dockerisé** ni branché à l'API FastAPI : ce sont des scripts autonomes (capteurs, écran TFT, outillage). L'alimentation de la plateforme se fait encore par **ingestion manuelle** (voir [07](07-circuit-reconstruction.md) et [08](08-dev-setup.md)).
+État vérifié le 14 novembre 2026. **Aucun script `.rpi/` n'est dockerisé** ni branché à l'API FastAPI : ce sont des scripts autonomes (capteurs, écran TFT, outillage). L'alimentation de la plateforme se fait encore par **ingestion manuelle** (voir [07](07-circuit-reconstruction.md) et [08](08-dev-setup.md)).
 
 ## Matériel
 
 - **Raspberry Pi Zero 2 W** + **écran TFT 3.5" 480×320** (framebuffer `/dev/fb1`, RGB565) + batterie **PiSugar**.
 - Logé dans un **volant imprimé en 3D** : OpenSCAD `docs/3D Wheel/RenduV2.scad` (+ `RenduV1*.scad`), avec exports `.stl`/`.3mf` (base + couvercle). Entraxe compatible Sodi.
-- Connectivité : **WiFi** + **Tailscale** (VPN maillé ; `rpi/rpi_install.md` configure une keepalive cron + désactive le power-save WiFi).
-- Conso : benchmarks dans le README (RPi Zero 2W ~60–860 mWh selon services/écran). `rpi/power_optimize.sh` = TUI d'optimisation conso (menu à flèches).
+- Connectivité : **WiFi** + **Tailscale** (VPN maillé ; `.rpi/rpi_install.md` configure une keepalive cron + désactive le power-save WiFi).
+- Conso : benchmarks dans le README (RPi Zero 2W ~60–860 mWh selon services/écran). `.rpi/power_optimize.sh` = TUI d'optimisation conso (menu à flèches).
 
-## Scripts capteurs & runtime (`rpi/`)
+## Scripts capteurs & runtime (`.rpi/`, archivé)
 
 | Script | Rôle | Détails |
 |---|---|---|
@@ -26,7 +26,7 @@
 | `build_circuit.py` | **Reconstruction circuit depuis GPS** | Récent. Détaillé dans [07-circuit-reconstruction.md](07-circuit-reconstruction.md). |
 | `ingest_session.py` | **Ingestion session GNSS+IMU → DB** | Récent. Détaillé dans [06](06-hud-telephone.md) et [08](08-dev-setup.md). |
 
-## Données réelles enregistrées (`rpi/data/`)
+## Données réelles enregistrées (`.rpi/data/`)
 
 Traces GPS + IMU d'une session réelle à **SpeedKart Hyères** (19/07/2026, 10 Hz) :
 
