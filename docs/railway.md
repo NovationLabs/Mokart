@@ -12,30 +12,24 @@ avant promotion dans `production`. La branche GitHub par défaut est `dev`.
 | api | `/api`, `Dockerfile` | 5000 | public, et via le proxy `/api` de `app` |
 | db | `/`, `db/Dockerfile` | 5432 | privé, volume `/var/lib/postgresql/data` |
 | backup | `/`, `backup/Dockerfile` | aucun | privé, tâche cron |
-| ai-backend | `/ai-backend`, `Dockerfile` | 8000 | privé |
-| ai-frontend | `/ai-front`, `Dockerfile` | 4000 | public |
 | nocodb | `/`, `.nocodb/Dockerfile` | 8080 | désactivé ; accès privé via Cloudflare Tunnel et Access lors de sa réactivation |
 
 `app` transmet `/api/` à `api.railway.internal:5000`. Railway isole le réseau privé de
-chaque environnement. `db` et `ai-backend` restent sans domaine public.
+chaque environnement. `db` reste sans domaine public.
 
 | Service | Production | Dev |
 | --- | --- | --- |
 | web | `mokart.fr`, `www.mokart.fr` | `dev.mokart.fr` |
 | app | `app.mokart.fr` | `app-dev.mokart.fr` |
 | api | `api.mokart.fr` | `api-dev.mokart.fr` |
-| ai-frontend | `ai.mokart.fr` | `ai-dev.mokart.fr` |
 | nocodb | `db.mokart.fr` | `db-dev.mokart.fr` |
 
 Variables à configurer séparément dans chaque environnement :
 
-- `PORT` sur chaque service HTTP : `80` pour `web` et `app`, `5000` pour `api`,
-  `8000` pour `ai-backend`, `4000` pour `ai-frontend`.
+- `PORT` sur chaque service HTTP : `80` pour `web` et `app`, `5000` pour `api`.
 - `db` : `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, et
   `PGDATA=/var/lib/postgresql/data/pgdata` pour que PostgreSQL initialise un sous-dossier du volume.
 - `api` : `DATABASE_URL`, construit avec les références Railway vers les variables de `db`, et une `SECRET_KEY` persistante propre à l’environnement. Les options `DEMO_MODE`, `API_DOCS` et `ALLOWED_ORIGINS` sont décrites dans le [README](../README.md#configuration).
-- `ai-backend` : `LLM_API_KEY`, `LLM_MODEL`, `LLM_BASE_URL`.
-- `ai-front` : `AGENT_API_URL=http://ai-backend.railway.internal:8000`, `LLM_MODEL`.
 - `nocodb` : `PORT=8080`,
   `NC_DB=pg://db.railway.internal:5432?u=${{db.POSTGRES_USER}}&p=${{db.POSTGRES_PASSWORD}}&d=nocodb`,
   `NC_AUTH_JWT_SECRET` (`openssl rand -base64 48`, une valeur par environnement), `NC_ADMIN_EMAIL`,

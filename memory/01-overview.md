@@ -15,10 +15,11 @@ L'équipe présentée dans le README : Léo Gregori, Clément Dorge, Selim Bouas
 | Vitrine | `mokart.fr`, `www.mokart.fr` | `dev.mokart.fr` |
 | Tableau de bord | `app.mokart.fr` | `app-dev.mokart.fr` |
 | API | `api.mokart.fr` | `api-dev.mokart.fr` |
-| Interface IA | `ai.mokart.fr` | `ai-dev.mokart.fr` |
 | NocoDB | `db.mokart.fr` | `db-dev.mokart.fr` |
 
 NocoDB est conservé dans `.nocodb/`, mais son service Railway est désactivé dans les deux environnements. Ses domaines doivent rester derrière Cloudflare Access lors d'une réactivation. Voir [docs/railway.md](../docs/railway.md).
+
+Les services IA sont archivés sous `.agent/` et ne sont plus déployés.
 
 ## État du produit
 

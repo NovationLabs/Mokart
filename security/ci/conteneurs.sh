@@ -19,7 +19,7 @@ fi
 
 if [[ "${1:-}" = "--images" ]]; then
   echec=0
-  for service in api ai-backend ai-front; do
+  for service in api; do
     fichier="$service/Dockerfile"
     docker build --quiet -t "mokart-$service:ci" -f "$fichier" "$service" >/dev/null
     if trivy image --quiet --severity CRITICAL --ignore-unfixed --exit-code 1 "mokart-$service:ci"; then

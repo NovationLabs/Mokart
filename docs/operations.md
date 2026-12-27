@@ -50,4 +50,3 @@ Pour valider une exécution, consulter son code de sortie et ses logs, puis vér
 | L’API répond 500 après une évolution du schéma | Examiner l’erreur PostgreSQL et comparer le schéma du volume à la version attendue. Préparer la migration ou revenir à un déploiement compatible. Préserver le volume. |
 | Une session créée ne contient pas de télémétrie | Vérifier le résultat de l’import GNSS/IMU ou de l’écriture API, le rôle d’écriture et l’ID de la session. Vérifier la présence des timestamps dans la base de l’environnement ciblé. |
 | La tâche backup est en erreur ou aucun dump attendu n’est visible | Vérifier l’heure UTC, les logs, les noms de base, le préfixe, les autorisations du bucket et la connectivité PostgreSQL/R2. Vérifier le dernier dump avant toute relance. |
-| L’agent IA redémarre ou le chat ne répond plus | Vérifier les logs de l’interface et de l’agent, `AGENT_API_URL` côté interface et les paramètres `LLM_*` côté agent. |
