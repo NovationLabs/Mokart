@@ -28,4 +28,4 @@ L'API et les trois nginx envoient maintenant les en-têtes de base. Ils empêche
 
 On n'a pas mis de politique CSP complète sur les scripts. Elle bloquerait sûrement Three.js ou les styles en ligne, et il faut la tester page par page. C'est la prochaine étape logique pour se protéger des failles XSS.
 
-Sur Railway, il faut vérifier que db et ai-backend n'ont bien aucun domaine public. Notre doc le dit, c'est juste à contrôler dans l'interface.
+Sur Railway, il faut vérifier que db n'a bien aucun domaine public. Notre doc le dit, c'est juste à contrôler dans l'interface.
