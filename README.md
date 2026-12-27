@@ -80,7 +80,7 @@ PostgreSQL exécute `api/init.sql` au premier démarrage sur un volume vide. Si 
 | API | http://localhost:8081 |
 | Swagger / OpenAPI en développement | http://localhost:8081/docs et http://localhost:8081/openapi.json |
 | PostgreSQL en développement | `127.0.0.1:5432` |
-| Agent et interface IA facultatifs | http://localhost:8002 et http://localhost:8003 après `docker compose up --build -d ai-backend ai-front` |
+| Agent et interface IA | Archivés dans `.agent/`, non lancés par Docker Compose |
 
 ### Configuration
 

@@ -114,29 +114,5 @@ services:
   #     - db
   #   restart: unless-stopped
 
-  ai-backend:
-    build:
-      context: ./.agent/ai-backend
-      dockerfile: Dockerfile
-    container_name: mokart-ai-backend
-    ports:
-      - "8002:8000"
-    env_file: .env
-    restart: unless-stopped
-
-  ai-front:
-    build:
-      context: ./.agent/ai-front
-      dockerfile: Dockerfile
-    container_name: mokart-ai-front
-    ports:
-      - "8003:4000"
-    environment:
-      - AGENT_API_URL=http://ai-backend:8000
-      - LLM_MODEL=${LLM_MODEL}
-    depends_on:
-      - ai-backend
-    restart: unless-stopped
-
 volumes:
   postgres_data:
