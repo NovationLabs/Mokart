@@ -1,5 +1,15 @@
 reviews:
   review_status: false
+  path_filters:
+    - "!.agent/**"
+    - "!ai-front/**"
+    - "!ai-backend/**"
+    - "!HELP/**"
+    - "!**/*.md"
+    - "!**/*.lock"
+    - "!**/package-lock.json"
+    - "!**/.dockerignore"
+    - "!**/.gitignore"
   auto_review:
     enabled: true
     drafts: false
