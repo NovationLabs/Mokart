@@ -1,0 +1,782 @@
+{
+ "app": "benchtop-circuit-lab",
+ "version": 1,
+ "saved": "2026-12-27T22:13:34.372Z",
+ "parts": 9,
+ "wires": [
+  {
+   "a": {
+    "c": 9,
+    "t": 124
+   },
+   "b": {
+    "c": 9,
+    "t": 125
+   },
+   "color": "red",
+   "kind": "wire",
+   "gauge": "22"
+  },
+  {
+   "a": {
+    "c": 9,
+    "t": 174
+   },
+   "b": {
+    "c": 9,
+    "t": 175
+   },
+   "color": "black",
+   "kind": "wire",
+   "gauge": "22"
+  },
+  {
+   "a": {
+    "c": 9,
+    "t": 649
+   },
+   "b": {
+    "c": 9,
+    "t": 135
+   },
+   "color": "red",
+   "kind": "wire",
+   "gauge": "22",
+   "pts": [
+    {
+     "x": 930,
+     "y": 70
+    },
+    {
+     "x": 940,
+     "y": 70
+    }
+   ]
+  },
+  {
+   "a": {
+    "c": 9,
+    "t": 659
+   },
+   "b": {
+    "c": 9,
+    "t": 186
+   },
+   "color": "black",
+   "kind": "wire",
+   "gauge": "22",
+   "pts": [
+    {
+     "x": 930,
+     "y": 60
+    },
+    {
+     "x": 950,
+     "y": 60
+    }
+   ]
+  },
+  {
+   "a": {
+    "c": 9,
+    "t": 574
+   },
+   "b": {
+    "c": 9,
+    "t": 180
+   },
+   "color": "black",
+   "kind": "wire",
+   "gauge": "22",
+   "pts": [
+    {
+     "x": 875,
+     "y": 140
+    },
+    {
+     "x": 930,
+     "y": 140
+    }
+   ]
+  },
+  {
+   "a": {
+    "c": 9,
+    "t": 564
+   },
+   "b": {
+    "c": 9,
+    "t": 129
+   },
+   "color": "red",
+   "kind": "wire",
+   "gauge": "22",
+   "pts": [
+    {
+     "x": 875,
+     "y": 150
+    },
+    {
+     "x": 930,
+     "y": 150
+    }
+   ]
+  },
+  {
+   "a": {
+    "c": 9,
+    "t": 437
+   },
+   "b": {
+    "c": 9,
+    "t": 123
+   },
+   "color": "red",
+   "kind": "wire",
+   "gauge": "22",
+   "pts": [
+    {
+     "x": 900,
+     "y": 280
+    },
+    {
+     "x": 900,
+     "y": 220
+    },
+    {
+     "x": 940,
+     "y": 220
+    }
+   ]
+  },
+  {
+   "a": {
+    "c": 9,
+    "t": 428
+   },
+   "b": {
+    "c": 9,
+    "t": 173
+   },
+   "color": "black",
+   "kind": "wire",
+   "gauge": "22",
+   "pts": [
+    {
+     "x": 910,
+     "y": 290
+    },
+    {
+     "x": 910,
+     "y": 230
+    },
+    {
+     "x": 950,
+     "y": 230
+    }
+   ]
+  },
+  {
+   "a": {
+    "c": 41,
+    "t": 7
+   },
+   "b": {
+    "c": 14,
+    "t": 3
+   },
+   "color": "green",
+   "kind": "wire",
+   "gauge": "22",
+   "pts": [
+    {
+     "x": 810,
+     "y": 0
+    },
+    {
+     "x": 810,
+     "y": 90
+    },
+    {
+     "x": 840,
+     "y": 90
+    },
+    {
+     "x": 840,
+     "y": 170
+    }
+   ]
+  },
+  {
+   "a": {
+    "c": 41,
+    "t": 8
+   },
+   "b": {
+    "c": 14,
+    "t": 2
+   },
+   "color": "blue",
+   "kind": "wire",
+   "gauge": "22",
+   "pts": [
+    {
+     "x": 820,
+     "y": 10
+    },
+    {
+     "x": 820,
+     "y": 105
+    },
+    {
+     "x": 850,
+     "y": 105
+    },
+    {
+     "x": 850,
+     "y": 160
+    }
+   ]
+  },
+  {
+   "a": {
+    "c": 14,
+    "t": 3
+   },
+   "b": {
+    "c": 62,
+    "t": 3
+   },
+   "color": "green",
+   "kind": "wire",
+   "gauge": "22",
+   "pts": [
+    {
+     "x": 865,
+     "y": 170
+    },
+    {
+     "x": 865,
+     "y": 310
+    },
+    {
+     "x": 900,
+     "y": 310
+    }
+   ]
+  },
+  {
+   "a": {
+    "c": 14,
+    "t": 2
+   },
+   "b": {
+    "c": 62,
+    "t": 2
+   },
+   "color": "blue",
+   "kind": "wire",
+   "gauge": "22",
+   "pts": [
+    {
+     "x": 880,
+     "y": 160
+    },
+    {
+     "x": 880,
+     "y": 300
+    },
+    {
+     "x": 900,
+     "y": 300
+    }
+   ]
+  },
+  {
+   "a": {
+    "c": 110,
+    "t": 2
+   },
+   "b": {
+    "c": 109,
+    "t": 1
+   },
+   "color": "red",
+   "kind": "wire",
+   "gauge": "22"
+  },
+  {
+   "a": {
+    "c": 110,
+    "t": 3
+   },
+   "b": {
+    "c": 109,
+    "t": 0
+   },
+   "color": "black",
+   "kind": "wire",
+   "gauge": "22"
+  },
+  {
+   "a": {
+    "c": 110,
+    "t": 4
+   },
+   "b": {
+    "c": 112,
+    "t": 0
+   },
+   "color": "red",
+   "kind": "wire",
+   "gauge": "22"
+  },
+  {
+   "a": {
+    "c": 112,
+    "t": 1
+   },
+   "b": {
+    "c": 111,
+    "t": 0
+   },
+   "color": "red",
+   "kind": "wire",
+   "gauge": "22"
+  },
+  {
+   "a": {
+    "c": 110,
+    "t": 5
+   },
+   "b": {
+    "c": 111,
+    "t": 1
+   },
+   "color": "black",
+   "kind": "wire",
+   "gauge": "22"
+  },
+  {
+   "a": {
+    "c": 114,
+    "t": 0
+   },
+   "b": {
+    "c": 110,
+    "t": 6
+   },
+   "color": "black",
+   "kind": "usb",
+   "gauge": "22",
+   "len": 1,
+   "cable": "A-C",
+   "awg": "24",
+   "data": true,
+   "flip": true
+  },
+  {
+   "a": {
+    "c": 111,
+    "t": 2
+   },
+   "b": {
+    "c": 41,
+    "t": 14
+   },
+   "color": "red",
+   "kind": "wire",
+   "gauge": "22",
+   "pts": [
+    {
+     "x": 725,
+     "y": 90
+    },
+    {
+     "x": 725,
+     "y": 70
+    },
+    {
+     "x": 815,
+     "y": 70
+    }
+   ]
+  },
+  {
+   "a": {
+    "c": 111,
+    "t": 3
+   },
+   "b": {
+    "c": 41,
+    "t": 13
+   },
+   "color": "black",
+   "kind": "wire",
+   "gauge": "22",
+   "pts": [
+    {
+     "x": 740,
+     "y": 50
+    },
+    {
+     "x": 740,
+     "y": 60
+    },
+    {
+     "x": 815,
+     "y": 60
+    }
+   ]
+  }
+ ],
+ "view": {
+  "x": 27.999999999999943,
+  "y": -286.5430084513772,
+  "s": 0.7974629030945676
+ },
+ "speed": 1,
+ "comps": [
+  {
+   "id": 9,
+   "type": "breadboard",
+   "x": 870,
+   "y": 360,
+   "rot": 3,
+   "sz": 1,
+   "props": {
+    "size": "full",
+    "pressed": false,
+    "sch": {
+     "x": 880,
+     "y": 20,
+     "r": 1
+    }
+   }
+  },
+  {
+   "id": 41,
+   "type": "esp32",
+   "x": 870,
+   "y": 0,
+   "rot": 0,
+   "sz": 1,
+   "props": {
+    "code": "#include <Wire.h>\n#include <WiFi.h>\n#include <HTTPClient.h>\n#include <Adafruit_GFX.h>\n#include <Adafruit_SSD1306.h>\nAdafruit_SSD1306 display(128, 64, &Wire, -1);\nconst int MPU = 0x68;\nbool oledOK = false;\nbool imuOK = false;\nunsigned long lastPost = 0;\nint httpCode = 0;\nvoid setup() {\n  Serial.begin(115200);\n  Wire.begin(25, 26);\n  Wire.setClock(100000);\n  Wire.beginTransmission(0x3C);\n  oledOK = Wire.endTransmission() == 0;\n  Wire.beginTransmission(MPU);\n  Wire.write(0x6B);\n  Wire.write(0);\n  imuOK = Wire.endTransmission() == 0;\n  if (oledOK) oledOK = display.begin(SSD1306_SWITCHCAPVCC, 0x3C, true, false);\n  Serial.println(\"MOKART hardware test\");\n  Serial.print(\"OLED 0x3C: \"); Serial.println(oledOK ? \"OK\" : \"FAIL\");\n  Serial.print(\"IMU 0x68: \"); Serial.println(imuOK ? \"OK\" : \"FAIL\");\n  delay(100);\n  WiFi.begin(\"Benchtop-AP\", \"password\");\n}\nvoid loop() {\n  int16_t ax = 0, ay = 0, az = 0;\n  bool dataOK = false;\n  if (imuOK) {\n    Wire.beginTransmission(MPU);\n    Wire.write(0x3B);\n    if (Wire.endTransmission(false) == 0 && Wire.requestFrom(MPU, 6) == 6) {\n      ax = (int16_t)((Wire.read() << 8) | Wire.read());\n      ay = (int16_t)((Wire.read() << 8) | Wire.read());\n      az = (int16_t)((Wire.read() << 8) | Wire.read());\n      dataOK = true;\n    }\n  }\n  Serial.print(\"IMU data: \"); Serial.println(dataOK ? \"OK\" : \"FAIL\");\n  Serial.print(\"ACC raw: \"); Serial.print(ax); Serial.print(\", \"); Serial.print(ay); Serial.print(\", \"); Serial.println(az);\n  bool wifiOK = WiFi.status() == WL_CONNECTED;\n  if (wifiOK && millis() - lastPost >= 5000) {\n    lastPost = millis();\n    HTTPClient http;\n    http.begin(\"http://tracker.example/api/ping\");\n    http.addHeader(\"Content-Type\", \"application/json\");\n    httpCode = http.POST(\"{\\\"test\\\":true}\");\n    http.end();\n  }\n  if (oledOK) {\n    display.clearDisplay();\n    display.setTextColor(SSD1306_WHITE);\n    display.setTextSize(2); display.setCursor(0, 0); display.println(\"MOKART\");\n    display.setTextSize(1); display.setCursor(0, 20); display.print(\"WiFi: \"); display.println(wifiOK ? \"OK\" : \"WAIT\");\n    display.print(\"IMU: \"); display.println(dataOK ? \"OK\" : \"FAIL\");\n    display.print(\"AX \"); display.println(ax);\n    display.print(\"AY \"); display.println(ay);\n    display.print(\"AZ \"); display.println(az);\n    display.print(\"HTTP \"); display.println(httpCode);\n    display.display();\n  }\n  delay(1000);\n}",
+    "ledCut": false,
+    "nvs": {},
+    "fw": "#include <Wire.h>\n#include <WiFi.h>\n#include <HTTPClient.h>\n#include <Adafruit_GFX.h>\n#include <Adafruit_SSD1306.h>\nAdafruit_SSD1306 display(128, 64, &Wire, -1);\nconst int MPU = 0x68;\nbool oledOK = false;\nbool imuOK = false;\nunsigned long lastPost = 0;\nint httpCode = 0;\nvoid setup() {\n  Serial.begin(115200);\n  Wire.begin(25, 26);\n  Wire.setClock(100000);\n  Wire.beginTransmission(0x3C);\n  oledOK = Wire.endTransmission() == 0;\n  Wire.beginTransmission(MPU);\n  Wire.write(0x6B);\n  Wire.write(0);\n  imuOK = Wire.endTransmission() == 0;\n  if (oledOK) oledOK = display.begin(SSD1306_SWITCHCAPVCC, 0x3C, true, false);\n  Serial.println(\"MOKART hardware test\");\n  Serial.print(\"OLED 0x3C: \"); Serial.println(oledOK ? \"OK\" : \"FAIL\");\n  Serial.print(\"IMU 0x68: \"); Serial.println(imuOK ? \"OK\" : \"FAIL\");\n  delay(100);\n  WiFi.begin(\"Benchtop-AP\", \"password\");\n}\nvoid loop() {\n  int16_t ax = 0, ay = 0, az = 0;\n  bool dataOK = false;\n  if (imuOK) {\n    Wire.beginTransmission(MPU);\n    Wire.write(0x3B);\n    if (Wire.endTransmission(false) == 0 && Wire.requestFrom(MPU, 6) == 6) {\n      ax = (int16_t)((Wire.read() << 8) | Wire.read());\n      ay = (int16_t)((Wire.read() << 8) | Wire.read());\n      az = (int16_t)((Wire.read() << 8) | Wire.read());\n      dataOK = true;\n    }\n  }\n  Serial.print(\"IMU data: \"); Serial.println(dataOK ? \"OK\" : \"FAIL\");\n  Serial.print(\"ACC raw: \"); Serial.print(ax); Serial.print(\", \"); Serial.print(ay); Serial.print(\", \"); Serial.println(az);\n  bool wifiOK = WiFi.status() == WL_CONNECTED;\n  if (wifiOK && millis() - lastPost >= 5000) {\n    lastPost = millis();\n    HTTPClient http;\n    http.begin(\"http://tracker.example/api/ping\");\n    http.addHeader(\"Content-Type\", \"application/json\");\n    httpCode = http.POST(\"{\\\"test\\\":true}\");\n    http.end();\n  }\n  if (oledOK) {\n    display.clearDisplay();\n    display.setTextColor(SSD1306_WHITE);\n    display.setTextSize(2); display.setCursor(0, 0); display.println(\"MOKART\");\n    display.setTextSize(1); display.setCursor(0, 20); display.print(\"WiFi: \"); display.println(wifiOK ? \"OK\" : \"WAIT\");\n    display.print(\"IMU: \"); display.println(dataOK ? \"OK\" : \"FAIL\");\n    display.print(\"AX \"); display.println(ax);\n    display.print(\"AY \"); display.println(ay);\n    display.print(\"AZ \"); display.println(az);\n    display.print(\"HTTP \"); display.println(httpCode);\n    display.display();\n  }\n  delay(1000);\n}",
+    "pressed": false,
+    "bb": {
+     "0": [
+      -40,
+      -70
+     ],
+     "1": [
+      -40,
+      -60
+     ],
+     "2": [
+      -40,
+      -50
+     ],
+     "3": [
+      -40,
+      -40
+     ],
+     "4": [
+      -40,
+      -30
+     ],
+     "5": [
+      -40,
+      -20
+     ],
+     "6": [
+      -40,
+      -10
+     ],
+     "7": [
+      -40,
+      0
+     ],
+     "8": [
+      -40,
+      10
+     ],
+     "9": [
+      -40,
+      20
+     ],
+     "10": [
+      -40,
+      30
+     ],
+     "11": [
+      -40,
+      40
+     ],
+     "12": [
+      -40,
+      50
+     ],
+     "13": [
+      -40,
+      60
+     ],
+     "14": [
+      -40,
+      70
+     ],
+     "15": [
+      40,
+      -70
+     ],
+     "16": [
+      40,
+      -60
+     ],
+     "17": [
+      40,
+      -50
+     ],
+     "18": [
+      40,
+      -40
+     ],
+     "19": [
+      40,
+      -30
+     ],
+     "20": [
+      40,
+      -20
+     ],
+     "21": [
+      40,
+      -10
+     ],
+     "22": [
+      40,
+      0
+     ],
+     "23": [
+      40,
+      10
+     ],
+     "24": [
+      40,
+      20
+     ],
+     "25": [
+      40,
+      30
+     ],
+     "26": [
+      40,
+      40
+     ],
+     "27": [
+      40,
+      50
+     ],
+     "28": [
+      40,
+      60
+     ],
+     "29": [
+      40,
+      70
+     ]
+    },
+    "sch": {
+     "x": 840,
+     "y": 0,
+     "r": 0
+    }
+   }
+  },
+  {
+   "id": 14,
+   "type": "ssd1306",
+   "x": 790,
+   "y": 160,
+   "rot": 1,
+   "sz": 1,
+   "props": {
+    "kind": "096w",
+    "addr": 60,
+    "pressed": false,
+    "bb": {
+     "0": [
+      -20,
+      -40
+     ],
+     "1": [
+      -10,
+      -40
+     ],
+     "2": [
+      0,
+      -40
+     ],
+     "3": [
+      10,
+      -40
+     ]
+    },
+    "sch": {
+     "x": 720,
+     "y": 240,
+     "r": 1
+    }
+   }
+  },
+  {
+   "id": 62,
+   "type": "mpu6050",
+   "x": 950,
+   "y": 315,
+   "rot": 1,
+   "sz": 1,
+   "props": {
+    "roll": 0,
+    "pitch": 0,
+    "ad0": false,
+    "vib": 0,
+    "sea": "calm",
+    "pressed": false,
+    "bb": {
+     "0": [
+      -35,
+      30
+     ],
+     "1": [
+      -25,
+      30
+     ],
+     "2": [
+      -15,
+      30
+     ],
+     "3": [
+      -5,
+      30
+     ],
+     "4": [
+      5,
+      30
+     ],
+     "5": [
+      15,
+      30
+     ],
+     "6": [
+      25,
+      30
+     ],
+     "7": [
+      35,
+      30
+     ]
+    },
+    "sch": {
+     "x": 940,
+     "y": 240,
+     "r": 1
+    }
+   }
+  },
+  {
+   "id": 109,
+   "type": "lipo",
+   "x": 300,
+   "y": 390,
+   "rot": 0,
+   "sz": 1,
+   "props": {
+    "size": "104050",
+    "soc": 0.600153225037755,
+    "pcm": true,
+    "pressed": false,
+    "sch": {
+     "x": 240,
+     "y": 260,
+     "r": 0
+    }
+   }
+  },
+  {
+   "id": 111,
+   "type": "mt3608",
+   "x": 620,
+   "y": 70,
+   "rot": 2,
+   "sz": 1,
+   "props": {
+    "Vset": 5,
+    "pressed": false,
+    "sch": {
+     "x": 620,
+     "y": 80,
+     "r": 2
+    }
+   }
+  },
+  {
+   "id": 110,
+   "type": "tp4056",
+   "x": 300,
+   "y": 195,
+   "rot": 0,
+   "sz": 1,
+   "props": {
+    "Iset": 1,
+    "rd": true,
+    "pressed": false,
+    "sch": {
+     "x": 320,
+     "y": 80,
+     "r": 0
+    }
+   }
+  },
+  {
+   "id": 114,
+   "type": "usbchg",
+   "x": 100,
+   "y": 195,
+   "rot": 0,
+   "sz": 1,
+   "props": {
+    "kind": "dcp",
+    "on": false,
+    "pressed": false,
+    "sch": {
+     "x": 140,
+     "y": 80,
+     "r": 0
+    }
+   }
+  },
+  {
+   "id": 112,
+   "type": "switch",
+   "x": 490,
+   "y": 150,
+   "rot": 0,
+   "sz": 1,
+   "props": {
+    "on": true,
+    "pressed": false,
+    "sch": {
+     "x": 480,
+     "y": 60,
+     "r": 0
+    }
+   }
+  }
+ ],
+ "nid": 150,
+ "lesson": null
+}
