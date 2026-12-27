@@ -13,6 +13,10 @@ const capabilities = [
     { icon: Wifi, title: 'Session analysis', text: 'Bring the run back to the dashboard for a closer look.' },
 ];
 
+// Update these together when the next physical bench build is validated.
+const esp32Bench = { version: 'V1', projectId: '3jah6vipwr' };
+const zenCircuitUrl = 'https://zencircuitlab.com';
+
 const Home: React.FC = () => (
     <div className="mk-site">
         <Nav />
@@ -72,6 +76,29 @@ const Home: React.FC = () => (
                             <div><dt>Interface</dt><dd>Wheel-mounted display</dd></div>
                         </dl>
                         <small>Prototype shown. Specifications may evolve during development.</small>
+                    </div>
+                </div>
+                <div className="mk-shell mk-hardware-bench" aria-labelledby="mk-bench-title">
+                    <div className="mk-bench-copy">
+                        <span className="mk-label">ESP32 / Build {esp32Bench.version}</span>
+                        <h3 id="mk-bench-title">On the test bench.</h3>
+                        <p>Explore the breadboard circuit we use to test the ESP32, motion sensor and OLED display before integration into the kart.</p>
+                        <a className="mk-inline-link" href={`${zenCircuitUrl}/p/${esp32Bench.projectId}`} target="_blank" rel="noopener noreferrer">
+                            Open in Zen Circuit Lab <ArrowUpRight size={16} aria-hidden="true" />
+                        </a>
+                        <small>Interactive simulation of the current physical bench.</small>
+                    </div>
+                    <div className="mk-bench-media">
+                        <iframe
+                            className="mk-bench-frame"
+                            src={`${zenCircuitUrl}/embed/${esp32Bench.projectId}`}
+                            title={`Mokart ESP32 Build ${esp32Bench.version} on Zen Circuit Lab`}
+                            width="100%"
+                            height="400"
+                            loading="lazy"
+                            referrerPolicy="no-referrer"
+                            sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+                        />
                     </div>
                 </div>
             </section>
