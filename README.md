@@ -91,7 +91,7 @@ PostgreSQL exécute `api/init.sql` au premier démarrage sur un volume vide. Si 
 | `DEMO_MODE` | Active le compte de démonstration si `true`. Valeur par défaut `false`. |
 | `ALLOWED_ORIGINS`, `API_DOCS` | Origines CORS séparées par des virgules et exposition de Swagger, ReDoc et OpenAPI. Compose dev force `API_DOCS=true`. |
 | `REACT_APP_API_URL` | URL choisie par le frontend à la compilation ou au démarrage du serveur dev. Compose dev fournit `http://localhost:8081`. Les Dockerfiles de production compilent avec `/api` derrière Nginx. |
-| `LLM_API_KEY`, `LLM_MODEL`, `LLM_BASE_URL`, `AGENT_API_URL` | À configurer manuellement pour exécuter les services IA archivés sous `.agent/` ; Compose ne les fournit pas. |
+| `LLM_API_KEY`, `LLM_MODEL`, `LLM_BASE_URL` | Clé, modèle et URL de base du fournisseur IA. `AGENT_API_URL` pointe vers l’agent et est fourni par Compose à l’interface. |
 | `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | Pour le profil de sauvegarde local. Compose fournit les deux identifiants au conteneur sous les noms `AWS_ACCESS_KEY_ID` et `AWS_SECRET_ACCESS_KEY`. |
 | `NC_*`, `PGADMIN_*` | Paramètres des services d’administration dont les blocs Compose sont commentés. |
 
