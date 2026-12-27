@@ -2,9 +2,11 @@
 
 ## Principe et sécurité
 
-L'ESP32 conserve la clé publique propriétaire actuelle et peut accepter une seconde
-clé ECDSA P-256. Cette seconde clé est vide par défaut. Le format du manifeste et
-les vérifications de version, signature et empreinte du firmware ne changent pas.
+L'ESP32 conserve la clé publique propriétaire actuelle et accepte par défaut une
+seconde clé publique ECDSA P-256 dédiée à Momo, volontairement provisionnée dans
+`esp32/src/ota_momo_key.h` pour que les cartes Mokart puissent recevoir des OTA
+signées par l'agent. Le format du manifeste et les vérifications de version,
+signature et empreinte du firmware ne changent pas.
 
 Le backend n'autorise le jeton Momo que dans l'environnement Railway `dev`,
 avec activation explicite, jeton différent du propriétaire et clé publique
