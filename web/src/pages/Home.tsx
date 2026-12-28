@@ -3,8 +3,7 @@ import '../styles/Main.css';
 import '../styles/Refined.css';
 import Nav from '../components/Nav';
 import Footer from '../components/Footer';
-import HardwareExplorer from '../components/hardware/HardwareExplorer';
-import { hardwareBuild } from '../components/hardware/circuitData';
+import ZenCircuitView, { hardwareBuild } from '../components/hardware/ZenCircuitView';
 import { ArrowUpRight, Activity, MapPin, Timer, Wifi } from 'lucide-react';
 import { dashboardUrl } from '../dashboardUrl';
 
@@ -81,10 +80,10 @@ const Home: React.FC = () => (
                         <span className="mk-label">Engineering / Build {hardwareBuild.version}</span>
                         <h3 id="mk-bench-title">Engineered for the track.</h3>
                         <p>Race intelligence starts with the hardware. We develop embedded systems to capture motion, process signals and connect the kart to the Mokart telemetry platform.</p>
-                        <small>Explore the current hardware configuration.</small>
+                        <small>Explore the live simulation of our current hardware configuration.</small>
                     </div>
                     <div className="mk-bench-media">
-                        <HardwareExplorer />
+                        <ZenCircuitView />
                     </div>
                 </div>
             </section>

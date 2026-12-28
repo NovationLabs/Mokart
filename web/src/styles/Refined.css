@@ -71,7 +71,7 @@
 .mk-hardware-copy dd { color: var(--mk-text); text-align: right; }
 .mk-hardware-copy small { color: #899087; font-size: 11px; line-height: 1.4; }
 
-.mk-hardware-bench { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); align-items: center; gap: clamp(28px, 5vw, 64px); margin-top: 56px; padding-top: 40px; border-top: 1px solid var(--mk-border-neutral); }
+.mk-hardware-bench { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); align-items: center; gap: clamp(28px, 5vw, 64px); margin-top: 56px; padding-top: 40px; border-top: 1px solid var(--mk-border-neutral); }
 .mk-bench-copy h3 { margin-top: 16px; font-size: clamp(29px, 3vw, 38px); line-height: 1.15; font-weight: 700; }
 .mk-bench-copy p { max-width: 390px; color: #aeb5aa; font-size: 16px; line-height: 1.6; margin-top: 16px; }
 .mk-bench-copy small { display: block; color: var(--mk-muted); font-size: 12px; line-height: 1.5; margin-top: 14px; }

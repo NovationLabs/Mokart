@@ -1,22 +1,22 @@
-# Hardware explorer
+# Zen Circuit Lab focus view
 
-The website presents a first-party, interactive illustration of Mokart Build V1.
-It is a wiring explorer, not an electrical or firmware simulator. A live simulation
-can be launched on demand in Zen Circuit Lab's official cross-origin iframe. The
-iframe is not mounted until requested; closing the live view removes it.
+This component embeds the official published Mokart Build V1 simulator
+(`3jah6vipwr`) directly. It does not proxy Zen, reimplement its renderer,
+inject CSS into its document or access its cross-origin DOM.
 
-## Source
+The iframe uses a fixed 1600 × 1300 CSS-pixel viewport. The surrounding Mokart
+card scales and clips the viewport, not the circuit itself, to present the
+interactive canvas without Zen's toolbar, project banner, help and zoom
+buttons. A fixed internal viewport prevents the provider's responsive layout
+from changing when the card is resized. The dimensions were tested at desktop
+and narrow mobile layouts; if Zen updates its layout or the published build
+changes shape, recheck the initial fit, chrome and pan/zoom at both sizes.
+The visible Full simulator link always opens the complete official project.
 
-- Public project: https://zencircuitlab.com/p/3jah6vipwr
-- Export endpoint: https://zencircuitlab.com/api/projects/3jah6vipwr
-- Author: Leo
-- Snapshot: 7 components, 14 wires; source data SHA-256
-  `b7ccd5e532381f87aac4e5d15aeca2fa832d98b2eb27e308168d21f3a0cc9f11`.
-- Only the geometry and connectivity necessary for the explorer are retained.
-  The public project sketch, firmware, stored settings and other properties are
-  not embedded in the website. No external requests are necessary in the default view.
+Reset circuit reloads the published simulation. The iframe is mounted near the
+viewport, and removed after 45 seconds away to release the separate simulator.
+Returning after that interval reloads the published circuit. No second
+browser, copied simulator or additional JS dependency is required.
 
-To publish a later physical revision, verify its published circuit, regenerate
-or update the native graphics and connectivity descriptions against that export,
-update the version and project ID together, and rerun the website tests. Do not
-switch the embed URL alone: the native diagram must match the live project.
+To switch to a physically validated V2, update the project ID and version
+together; recheck the viewport fit with the new project.
