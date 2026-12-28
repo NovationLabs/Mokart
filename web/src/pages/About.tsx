@@ -18,7 +18,7 @@ const About: React.FC = () => {
                             Better data for every lap.
                         </h1>
                         <p className="text-lg md:text-xl text-white/55 leading-relaxed">
-                            Mokart began as an Epitech engineering project in Marseille. We build a
+                            Mokart began as an Epitech engineering project in Marseille, France. We build a
                             wheel-mounted unit and a dashboard to make karting sessions easier to understand,
                             from lap time to trajectory.
                         </p>
@@ -71,7 +71,7 @@ const About: React.FC = () => {
                             <div className="flex-1">
                                 <h2 className="font-display text-2xl md:text-3xl font-bold tracking-tight mb-6">Engineered for performance.</h2>
                                 <p className="text-white/45 mb-5 leading-relaxed">
-                                    The current prototype uses a <strong className="text-white font-bold">Raspberry Pi Zero 2 W</strong>
+                                    The current prototype uses a <strong className="text-white font-bold">Raspberry Pi Zero 2 W</strong>{' '}
                                     to bring positioning, motion data and local processing together.
                                 </p>
                                 <p className="text-white/45 leading-relaxed">

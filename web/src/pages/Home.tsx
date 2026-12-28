@@ -112,8 +112,8 @@ const Home: React.FC = () => (
 
             <section id="team" className="mk-team-strip">
                 <div className="mk-shell mk-team-strip-inner">
-                    <div><span className="mk-label">04 / The people</span><h2>Made in Marseille.<br />Tested on track.</h2></div>
-                    <div><p>Mokart is an Epitech engineering project built by four people who care about what happens between two lap times.</p><a href="/about" className="mk-inline-link">Meet the team <ArrowUpRight size={16} /></a></div>
+                    <div><span className="mk-label">04 / The people</span><h2>Made in France.</h2></div>
+                    <div><p>Mokart is an engineering project built by four people who care about what happens between two lap times.</p><a href="/about" className="mk-inline-link">Meet the team <ArrowUpRight size={16} /></a></div>
                 </div>
             </section>
         </main>
