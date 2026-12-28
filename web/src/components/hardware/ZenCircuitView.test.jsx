@@ -64,8 +64,15 @@ describe('Zen focus integration', () => {
         act(() => host.querySelector('button').dispatchEvent(new MouseEvent('click', { bubbles: true })));
         expect(host.querySelectorAll('iframe')).toHaveLength(1);
         expect(host.querySelector('iframe')).not.toBe(frame);
-        expect(host.querySelector('a').href).toBe('https://zencircuitlab.com/p/3jah6vipwr');
-        expect(host.querySelector('a').getAttribute('rel')).toBe('noopener noreferrer');
+        expect(host.querySelector('a')).toBeNull();
+    });
+
+    test('keeps only the interaction hint and reset control outside the loaded simulator', () => {
+        intersect(true);
+        act(() => host.querySelector('iframe').dispatchEvent(new Event('load')));
+        expect(host.textContent.trim()).toBe('Drag to pan · Scroll or pinch to zoomReset circuit');
+        expect(host.querySelectorAll('button')).toHaveLength(1);
+        expect(host.querySelector('a')).toBeNull();
     });
 
     test('fixed virtual viewport is scaled responsively, not stretched or reflowed', () => {

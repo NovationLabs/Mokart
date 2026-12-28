@@ -8,28 +8,7 @@
     overflow: clip;
     color: var(--mk-text, #f4f5f0);
 }
-.mk-zen-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 7px 12px;
-    padding: 6px 13px;
-    border-bottom: 1px solid #30362f;
-}
-.mk-zen-caption {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    color: #b8bfb5;
-    font-size: 11px;
-    letter-spacing: .12em;
-    font-weight: 700;
-    text-transform: uppercase;
-}
-.mk-zen-dot { width: 7px; height: 7px; border-radius: 50%; background: #a3e635; }
-.mk-zen-revision { color: #a3e635; letter-spacing: .05em; }
-.mk-zen-header a, .mk-zen-reset {
+.mk-zen-reset {
     display: inline-flex;
     min-height: 44px;
     align-items: center;
@@ -43,7 +22,7 @@
     text-decoration: none;
     cursor: pointer;
 }
-.mk-zen-header a:hover, .mk-zen-reset:hover { color: #c8f36d; }
+.mk-zen-reset:hover { color: #c8f36d; }
 .mk-zen-viewport {
     position: relative;
     width: 100%;
@@ -84,5 +63,4 @@
     border-top: 1px solid #30362f;
 }
 .mk-zen-reset { padding: 0; }
-.mk-zen-source { font-size: 10px; color: #a3a9a0; padding: 0 13px 11px; margin: 0; line-height: 1.4; }
-.mk-zen-reset:focus-visible, .mk-zen-header a:focus-visible { outline: 2px solid #a3e635; outline-offset: -2px; }
+.mk-zen-reset:focus-visible { outline: 2px solid #a3e635; outline-offset: -2px; }

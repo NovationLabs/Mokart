@@ -80,10 +80,6 @@ export default function ZenCircuitView() {
 
     return (
         <section className="mk-zen" aria-label={`Mokart Build ${version} live circuit simulation`}>
-            <div className="mk-zen-header">
-                <span className="mk-zen-caption"><span className="mk-zen-dot" aria-hidden="true" />Circuit simulation <span className="mk-zen-revision">{version}</span></span>
-                <a href={`${zenOrigin}/p/${projectId}`} target="_blank" rel="noopener noreferrer" aria-label="Open full Zen Circuit Lab simulator in a new tab">Full simulator <span aria-hidden="true">↗</span></a>
-            </div>
             <div ref={viewport} className="mk-zen-viewport" style={{ height: (FRAME_HEIGHT - TOP_CROP - BOTTOM_CROP) * scale }}>
                 {mounted ? <iframe
                     key={generation}
@@ -104,7 +100,6 @@ export default function ZenCircuitView() {
                 <span>Drag to pan · Scroll or pinch to zoom</span>
                 <button type="button" className="mk-zen-reset" onClick={reset} title="Reload the published circuit and reset the simulation">Reset circuit</button>
             </div>
-            <p className="mk-zen-source">Simulation powered by Zen Circuit Lab · Build {version} by Leo</p>
         </section>
     );
 }

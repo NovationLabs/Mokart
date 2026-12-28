@@ -11,7 +11,7 @@ buttons. A fixed internal viewport prevents the provider's responsive layout
 from changing when the card is resized. The dimensions were tested at desktop
 and narrow mobile layouts; if Zen updates its layout or the published build
 changes shape, recheck the initial fit, chrome and pan/zoom at both sizes.
-The visible Full simulator link always opens the complete official project.
+Only the interaction hints and Reset circuit control are displayed outside the iframe.
 
 Reset circuit reloads the published simulation. The iframe is mounted near the
 viewport, and removed after 45 seconds away to release the separate simulator.
