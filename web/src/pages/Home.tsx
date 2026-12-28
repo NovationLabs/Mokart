@@ -14,7 +14,7 @@ const capabilities = [
 ];
 
 // Update these together when the next physical bench build is validated.
-const esp32Bench = { version: 'V1', projectId: '3jah6vipwr' };
+const hardwareBuild = { version: 'V1', projectId: '3jah6vipwr' };
 const zenCircuitUrl = 'https://zencircuitlab.com';
 
 const Home: React.FC = () => (
@@ -80,21 +80,18 @@ const Home: React.FC = () => (
                 </div>
                 <div className="mk-shell mk-hardware-bench" aria-labelledby="mk-bench-title">
                     <div className="mk-bench-copy">
-                        <span className="mk-label">ESP32 / Build {esp32Bench.version}</span>
-                        <h3 id="mk-bench-title">On the test bench.</h3>
-                        <p>Explore the breadboard circuit we use to test the ESP32, motion sensor and OLED display before integration into the kart.</p>
-                        <a className="mk-inline-link" href={`${zenCircuitUrl}/p/${esp32Bench.projectId}`} target="_blank" rel="noopener noreferrer">
-                            Open in Zen Circuit Lab <ArrowUpRight size={16} aria-hidden="true" />
-                        </a>
-                        <small>Interactive simulation of the current physical bench.</small>
+                        <span className="mk-label">Engineering / Build {hardwareBuild.version}</span>
+                        <h3 id="mk-bench-title">Engineered for the track.</h3>
+                        <p>Race intelligence starts with the hardware. We develop embedded systems to capture motion, process signals and connect the kart to the Mokart telemetry platform.</p>
+                        <small>Interactive simulation · Current hardware configuration</small>
                     </div>
                     <div className="mk-bench-media">
                         <iframe
                             className="mk-bench-frame"
-                            src={`${zenCircuitUrl}/embed/${esp32Bench.projectId}`}
-                            title={`Mokart ESP32 Build ${esp32Bench.version} on Zen Circuit Lab`}
+                            src={`${zenCircuitUrl}/embed/${hardwareBuild.projectId}`}
+                            title={`Mokart hardware Build ${hardwareBuild.version} on Zen Circuit Lab`}
                             width="100%"
-                            height="400"
+                            height="460"
                             loading="lazy"
                             referrerPolicy="no-referrer"
                             sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
