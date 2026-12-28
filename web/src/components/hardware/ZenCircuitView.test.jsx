@@ -28,14 +28,14 @@ describe('Zen focus integration', () => {
     const intersect = isIntersecting => act(() => callback([{ isIntersecting }]));
 
     test('loads only the genuine Zen project when near the viewport', () => {
-        expect(hardwareBuild).toEqual({ version: 'V1', projectId: '3jah6vipwr' });
+        expect(hardwareBuild).toEqual({ version: 'V2', projectId: 'by4vqhj4kh' });
         expect(host.querySelector('iframe')).toBeNull();
         intersect(true);
         expect(host.querySelectorAll('iframe')).toHaveLength(1);
         const iframe = host.querySelector('iframe');
-        expect(iframe.getAttribute('src')).toBe('https://zencircuitlab.com/embed/3jah6vipwr');
+        expect(iframe.getAttribute('src')).toBe('https://zencircuitlab.com/embed/by4vqhj4kh');
         expect(iframe.getAttribute('width')).toBe('1600');
-        expect(iframe.getAttribute('height')).toBe('1300');
+        expect(iframe.getAttribute('height')).toBe('960');
         expect(iframe.getAttribute('sandbox')).not.toContain('allow-top-navigation');
         expect(iframe.getAttribute('referrerpolicy')).toBe('no-referrer');
         expect(host.querySelector('svg')).toBeNull();

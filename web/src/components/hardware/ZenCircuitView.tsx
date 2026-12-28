@@ -1,15 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import './ZenCircuitView.css';
 
-export const hardwareBuild = { version: 'V1', projectId: '3jah6vipwr' } as const;
+export const hardwareBuild = { version: 'V2', projectId: 'by4vqhj4kh' } as const;
 const zenOrigin = 'https://zencircuitlab.com';
 
 // The official embed renders at a fixed viewport so its responsive toolbar
 // cannot jump into the cropped viewing area when the Mokart page resizes.
 const FRAME_WIDTH = 1600;
-const FRAME_HEIGHT = 1300;
+const FRAME_HEIGHT = 960;
 const VIEW_WIDTH = 1160;
-const TOP_CROP = 80;
+const TOP_CROP = 76;
 const BOTTOM_CROP = 18;
 const MAX_SCALE = 0.44;
 const OFFSCREEN_GRACE_MS = 45_000;
