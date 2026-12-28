@@ -3,6 +3,8 @@ import '../styles/Main.css';
 import '../styles/Refined.css';
 import Nav from '../components/Nav';
 import Footer from '../components/Footer';
+import HardwareExplorer from '../components/hardware/HardwareExplorer';
+import { hardwareBuild } from '../components/hardware/circuitData';
 import { ArrowUpRight, Activity, MapPin, Timer, Wifi } from 'lucide-react';
 import { dashboardUrl } from '../dashboardUrl';
 
@@ -12,10 +14,6 @@ const capabilities = [
     { icon: Activity, title: 'Motion data', text: 'Connect movement on the kart with moments on the track.' },
     { icon: Wifi, title: 'Session analysis', text: 'Bring the run back to the dashboard for a closer look.' },
 ];
-
-// Update these together when the next physical bench build is validated.
-const hardwareBuild = { version: 'V1', projectId: '3jah6vipwr' };
-const zenCircuitUrl = 'https://zencircuitlab.com';
 
 const Home: React.FC = () => (
     <div className="mk-site">
@@ -83,19 +81,10 @@ const Home: React.FC = () => (
                         <span className="mk-label">Engineering / Build {hardwareBuild.version}</span>
                         <h3 id="mk-bench-title">Engineered for the track.</h3>
                         <p>Race intelligence starts with the hardware. We develop embedded systems to capture motion, process signals and connect the kart to the Mokart telemetry platform.</p>
-                        <small>Interactive simulation · Current hardware configuration</small>
+                        <small>Explore the current hardware configuration.</small>
                     </div>
                     <div className="mk-bench-media">
-                        <iframe
-                            className="mk-bench-frame"
-                            src={`${zenCircuitUrl}/embed/${hardwareBuild.projectId}`}
-                            title={`Mokart hardware Build ${hardwareBuild.version} on Zen Circuit Lab`}
-                            width="100%"
-                            height="460"
-                            loading="lazy"
-                            referrerPolicy="no-referrer"
-                            sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
-                        />
+                        <HardwareExplorer />
                     </div>
                 </div>
             </section>
