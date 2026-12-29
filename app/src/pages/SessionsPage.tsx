@@ -34,7 +34,7 @@ const SessionsPage: React.FC = () => {
     return true;
   });
 
-  const bestLapSession = MOCK_SESSIONS.reduce((a, b) => a.bestLap < b.bestLap ? a : b);
+  const bestLapSession = MOCK_SESSIONS.reduce((a, b) => a.bestLap < b.bestLap ? a : b, MOCK_SESSIONS[0]);
 
   return (
     <>
