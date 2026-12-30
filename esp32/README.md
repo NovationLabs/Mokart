@@ -28,7 +28,7 @@ GitHub ne publie pas de firmware OTA.
 
 ## Signer et publier sur Mokart dev
 
-1. Vérifier la version installée dans [la télémétrie](https://api-dev.mokart.fr/esp32-test/data)
+1. Vérifier la version installée dans [la télémétrie](https://api-dev.mokart.fr/esp32/data)
    (`sample.firmware_version`), puis la version annoncée dans
    [le manifeste](https://api-dev.mokart.fr/esp32-ota/manifest). Le premier nombre
    du manifeste est la version. Utiliser un numéro supérieur aux deux et au
@@ -82,7 +82,7 @@ manifeste peut répondre HTTP 204 tant qu’aucun paquet n’a été republié.
   MPU-6050 (généralement à `0x68` ou `0x69`) et l’OLED (`0x3C`).
   Relier les deux modules au même bus, avec une masse commune et des niveaux
   I²C compatibles 3,3 V. Confirmer le recâblage avant toute publication OTA.
-  Le pilote SSD1306 128×64 affiche uniquement la version installée. Lors d'une OTA, il affiche le numéro cible, le pourcentage et une barre de progression fondée sur les octets écrits. 100 % apparaît uniquement après vérification du SHA-256 et validation de l'installation, avant redémarrage. En cas d'échec, il revient à la version installée. L'IMU reste facultative ; si l'écran est absent, le firmware continue normalement et retente sa détection toutes les cinq secondes. La barre sera visible lors des OTA lancées depuis V8 ou une version ultérieure. Depuis V9, la page /esp32-test affiche la version transmise et le miroir des 1024 octets effectivement écrits sur l’OLED (128 × 64 pixels). Les images pendant une OTA sont envoyées au mieux, selon la mémoire disponible ; l'absence d'image récente n'est pas simulée. Depuis V11, la page affiche également le nom Wi-Fi et l'adresse IP locale privée transmis par la carte, plus la date de dernière réception serveur. Aucune adresse globale, MAC ou SSID n’est exposé.
+  Le pilote SSD1306 128×64 affiche uniquement la version installée. Lors d'une OTA, il affiche le numéro cible, le pourcentage et une barre de progression fondée sur les octets écrits. 100 % apparaît uniquement après vérification du SHA-256 et validation de l'installation, avant redémarrage. En cas d'échec, il revient à la version installée. L'IMU reste facultative ; si l'écran est absent, le firmware continue normalement et retente sa détection toutes les cinq secondes. La barre sera visible lors des OTA lancées depuis V8 ou une version ultérieure. Depuis V9, la page /esp32 affiche la version transmise et le miroir des 1024 octets effectivement écrits sur l’OLED (128 × 64 pixels). Les images pendant une OTA sont envoyées au mieux, selon la mémoire disponible ; l'absence d'image récente n'est pas simulée. Depuis V11, la page affiche également le nom Wi-Fi et l'adresse IP locale privée transmis par la carte, plus la date de dernière réception serveur. Aucune adresse globale, MAC ou SSID n’est exposé. Les anciens firmwares conservent l’alias /esp32-test/data, sans redirection des requêtes de télémétrie.
 - La **LED rouge** est le témoin matériel d’alimentation. La **LED bleue** est
   pilotée par le firmware sur GPIO2. Elle reste allumée quand l’accès Internet
   est vérifié, et s’éteint brièvement après chaque envoi de télémétrie réussi.

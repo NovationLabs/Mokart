@@ -134,7 +134,7 @@
 
     async function refresh() {
       try {
-        const response = await fetch('/esp32-test/data', { cache: 'no-store' });
+        const response = await fetch('/esp32/data', { cache: 'no-store' });
         if (!response.ok) throw new Error('API unavailable');
         const { sample } = await response.json();
         measurements.hidden = !sample;

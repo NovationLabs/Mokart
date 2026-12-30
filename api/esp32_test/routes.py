@@ -6,10 +6,10 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 from pydantic import AwareDatetime, BaseModel, Field, FiniteFloat, field_validator
 
-router = APIRouter(prefix="/esp32-test", tags=["ESP32 test"])
+router = APIRouter(tags=["ESP32"])
 
 
 def enabled_key() -> str:
@@ -59,12 +59,18 @@ class Telemetry(BaseModel):
         return value if value is not None and any(value in IPv4Network(net) for net in allowed) else None
 
 
-@router.get("", response_class=HTMLResponse, dependencies=[Depends(enabled_key)])
+@router.get("/esp32", response_class=HTMLResponse, dependencies=[Depends(enabled_key)])
 async def page():
     return Path(__file__).with_name("index.html").read_text(encoding="utf-8")
 
 
-@router.post("/data", dependencies=[Depends(require_key)])
+@router.get("/esp32-test", response_class=RedirectResponse, dependencies=[Depends(enabled_key)], include_in_schema=False)
+async def legacy_page():
+    return RedirectResponse("/esp32", status_code=307)
+
+
+@router.post("/esp32-test/data", dependencies=[Depends(require_key)], include_in_schema=False)
+@router.post("/esp32/data", dependencies=[Depends(require_key)])
 async def receive(sample: Telemetry, request: Request):
     request.app.state.esp32_sample = {
         **sample.model_dump(mode="json"),
@@ -73,6 +79,7 @@ async def receive(sample: Telemetry, request: Request):
     return {"status": "ok"}
 
 
-@router.get("/data", dependencies=[Depends(enabled_key)])
+@router.get("/esp32-test/data", dependencies=[Depends(enabled_key)], include_in_schema=False)
+@router.get("/esp32/data", dependencies=[Depends(enabled_key)])
 async def latest(request: Request):
     return {"sample": getattr(request.app.state, "esp32_sample", None)}
