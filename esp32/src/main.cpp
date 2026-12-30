@@ -66,6 +66,10 @@ unsigned long lastImuRead = 0;
 bool oledAvailable = false;
 unsigned long lastOledProbe = 0;
 uint8_t lastOledState = 0xFF;
+// Mirror only successfully transmitted SSD1306 pages (8 pages x 128 columns).
+uint8_t oledFrame[8][128]{};
+
+void sendTelemetry(bool duringOta = false);
 
 constexpr uint8_t DIGITS[10][5] = {
     {0x3E,0x51,0x49,0x45,0x3E}, {0x00,0x42,0x7F,0x40,0x00},
@@ -136,6 +140,7 @@ bool drawOledPage(uint8_t page, const uint8_t (&pixels)[128]) {
             return false;
         }
     }
+    memcpy(oledFrame[page], pixels, sizeof(pixels));
     return true;
 }
 
@@ -232,6 +237,14 @@ void showOtaProgress(uint32_t version, uint8_t percent) {
     }
     if (!drawOledRow(4, status) || !drawOledPage(5, bar)) {
         oledAvailable = false;
+        return;
+    }
+    // Samples are best-effort during download: never allocate a second TLS
+    // connection when there is insufficient heap, and throttle to 2 seconds.
+    if (percent < 100 && internetConnected && !accessKey.isEmpty() &&
+        ESP.getFreeHeap() >= 100000 && millis() - lastSend >= SEND_INTERVAL_MS) {
+        lastSend = millis();
+        sendTelemetry(true);
     }
 }
 
@@ -369,7 +382,7 @@ bool checkInternet() {
     return status == HTTP_CODE_NO_CONTENT;
 }
 
-void sendTelemetry() {
+void sendTelemetry(bool duringOta) {
     time_t now = time(nullptr);
     if (now < 1700000000) {
         Serial.println("WAITING FOR CLOCK SYNC");
@@ -387,23 +400,43 @@ void sendTelemetry() {
                  imuSample.ax, imuSample.ay, imuSample.az,
                  imuSample.gx, imuSample.gy, imuSample.gz, imuSample.temperature);
     }
-    char payload[400];
-    snprintf(payload, sizeof(payload),
-             "{\"device_time\":\"%s\",\"rssi_dbm\":%d,\"uptime_s\":%lu,\"firmware_version\":%u,\"imu\":%s}",
-             timestamp, WiFi.RSSI(), millis() / 1000, static_cast<unsigned>(MOKART_OTA_VERSION), imuJson);
+    static char payload[2500];
+    const int used = snprintf(payload, sizeof(payload),
+             "{\"device_time\":\"%s\",\"rssi_dbm\":%d,\"uptime_s\":%lu,\"firmware_version\":%u,\"imu\":%s,\"oled_connected\":%s,\"oled_frame\":",
+             timestamp, WiFi.RSSI(), millis() / 1000, static_cast<unsigned>(MOKART_OTA_VERSION),
+             imuJson, oledAvailable ? "true" : "false");
+    if (used < 0 || static_cast<size_t>(used) + 2052 >= sizeof(payload)) {
+        return;
+    }
+    char *out = payload + used;
+    if (oledAvailable) {
+        constexpr char hex[] = "0123456789abcdef";
+        *out++ = '"';
+        for (const auto &page : oledFrame) {
+            for (const uint8_t pixel : page) {
+                *out++ = hex[pixel >> 4];
+                *out++ = hex[pixel & 15];
+            }
+        }
+        *out++ = '"';
+        *out++ = '}';
+        *out = '\0';
+    } else {
+        strcpy(out, "null}");
+    }
 
     NetworkClientSecure client;
     client.useBuiltinCACertBundle();
-    client.setHandshakeTimeout(5);
+    client.setHandshakeTimeout(duringOta ? 1 : 5);
     HTTPClient http;
-    http.setConnectTimeout(3000);
-    http.setTimeout(3000);
+    http.setConnectTimeout(duringOta ? 1000 : 3000);
+    http.setTimeout(duringOta ? 1000 : 3000);
     if (!http.begin(client, TELEMETRY_URL)) {
         return;
     }
     http.addHeader("Content-Type", "application/json");
     http.addHeader("Authorization", "Bearer " + accessKey);
-    int status = http.POST(payload);
+    int status = http.POST(reinterpret_cast<uint8_t *>(payload), strlen(payload));
     http.end();
     Serial.printf("TELEMETRY HTTP %d\n", status);
     if (status == HTTP_CODE_OK && internetConnected) {
@@ -568,6 +601,9 @@ void loop() {
                 preferences.remove("ota_local");
             }
             Serial.printf("OTA INSTALLED %u\n", static_cast<unsigned>(installed));
+            // The firmware is still the old version until reboot, but the
+            // last successfully drawn OLED frame now shows completion.
+            if (internetConnected && !accessKey.isEmpty()) sendTelemetry();
             delay(600); // Keep 100% briefly visible before restarting.
             ESP.restart();
         }

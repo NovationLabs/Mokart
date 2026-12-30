@@ -42,7 +42,10 @@ class Telemetry(BaseModel):
     rssi_dbm: int = Field(ge=-127, le=0)
     uptime_s: int = Field(ge=0)
     imu: ImuSample | None = None
-    firmware_version: int | None = Field(default=None, ge=1)
+    firmware_version: int | None = Field(default=None, ge=1, le=4294967295)
+    oled_connected: bool | None = None
+    # Exactly 1024 bytes of SSD1306 page data, lowercase hex. Legacy clients omit it.
+    oled_frame: str | None = Field(default=None, min_length=2048, max_length=2048, pattern=r"^[0-9a-f]{2048}$")
 
 
 @router.get("", response_class=HTMLResponse, dependencies=[Depends(enabled_key)])
