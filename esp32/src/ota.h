@@ -3,7 +3,7 @@
 #include <Arduino.h>
 
 #ifndef MOKART_OTA_VERSION
-#define MOKART_OTA_VERSION 11
+#define MOKART_OTA_VERSION 12
 #endif
 
 using OtaProgress = void (*)(uint32_t version, uint8_t percent);
