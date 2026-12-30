@@ -34,10 +34,10 @@ GitHub ne publie pas de firmware OTA.
    du manifeste est la version. Utiliser un numéro supérieur aux deux et au
    dernier numéro déjà distribué.
 2. Depuis le Mac qui détient la clé et le jeton locaux, lancer la commande
-   suivante. Ici, `7` est un exemple pour une carte en v6.
+   suivante. Ici, `8` est un exemple pour une carte en v6 ou v7. Conserver chaque paquet numéroté dans `.ota/` et incrémenter la version à chaque firmware distribué.
 
    ```bash
-   ESP32_OTA_PUBLISH_KEY="$(cat esp32/.ota/publish-token)" python3 esp32/tools/package_ota.py 7 --publish
+   ESP32_OTA_PUBLISH_KEY="$(cat esp32/.ota/publish-token)" python3 esp32/tools/package_ota.py 8 --publish
    ```
 
 3. Vérifier que la télémétrie revient après redémarrage et que
@@ -63,7 +63,7 @@ manifeste peut répondre HTTP 204 tant qu’aucun paquet n’a été republié.
 ## OTA sur le réseau local
 
 1. Générer un paquet signé de version supérieure, par exemple
-   `python3 esp32/tools/package_ota.py 7` sans `--publish`.
+   `python3 esp32/tools/package_ota.py 8` sans `--publish`.
 2. Servir uniquement le dossier `esp32/.ota/7` sur un hôte HTTPS accessible à la
    carte, limité à celle-ci. Le nom doit correspondre au certificat, et sa
    chaîne doit être reconnue par le bundle de la carte. Prévoir l’accès NTP.
@@ -81,13 +81,11 @@ manifeste peut répondre HTTP 204 tant qu’aucun paquet n’a été republié.
   les profils Wi-Fi 1, 2 et iPhone. Envoyer la commande, le SSID puis le mot de
   passe sur trois lignes. `KEY` suivi de la clé configure l’accès à la télémétrie.
 - `SCAN` liste les réseaux Wi-Fi. `I2C_SCAN` liste les adresses I²C. Le bus utilise
-  **SDA GPIO25 (D25)** et **SCL GPIO26 (D26)**, partagés par l’IMU
+  **SDA GPIO19 (D19)** et **SCL GPIO18 (D18)** (banc OLED V8 ; le câblage V1/V2 précédent utilisait D25/D26), partagés par l’IMU
   MPU-6050 (généralement à `0x68` ou `0x69`) et l’OLED (`0x3C`).
   Relier les deux modules au même bus, avec une masse commune et des niveaux
   I²C compatibles 3,3 V. Confirmer le recâblage avant toute publication OTA.
-  Le pilote texte SSD1306 128×64 natif utilise peu de mémoire : MOKART, version
-  du firmware, état Wi-Fi, Internet et IMU. Si l’écran est absent, le firmware
-  continue normalement et retente sa détection toutes les cinq secondes.
+  Le pilote SSD1306 128×64 affiche uniquement la version installée. Lors d'une OTA, il affiche le numéro cible, le pourcentage et une barre de progression fondée sur les octets écrits. 100 % apparaît uniquement après vérification du SHA-256 et validation de l'installation, avant redémarrage. En cas d'échec, il revient à la version installée. L'IMU reste facultative ; si l'écran est absent, le firmware continue normalement et retente sa détection toutes les cinq secondes. La barre sera visible lors des OTA lancées depuis V8 ou une version ultérieure.
 - La **LED rouge** est le témoin matériel d’alimentation. La **LED bleue** est
   pilotée par le firmware sur GPIO2. Elle reste allumée quand l’accès Internet
   est vérifié, et s’éteint brièvement après chaque envoi de télémétrie réussi.

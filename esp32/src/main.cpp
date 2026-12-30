@@ -14,8 +14,8 @@ constexpr unsigned long RECONNECT_INTERVAL_MS = 10000;
 constexpr unsigned long SEND_INTERVAL_MS = 2000;
 constexpr unsigned long IMU_INTERVAL_MS = 1000;
 // The MPU-6050 and SSD1306 share the same physical I2C bus.
-constexpr uint8_t I2C_SDA = 25;
-constexpr uint8_t I2C_SCL = 26;
+constexpr uint8_t I2C_SDA = 19;
+constexpr uint8_t I2C_SCL = 18;
 constexpr uint32_t I2C_CLOCK_HZ = 100000;
 constexpr uint8_t OLED_ADDRESS = 0x3C;
 constexpr unsigned long OLED_RETRY_INTERVAL_MS = 5000;
@@ -90,6 +90,7 @@ constexpr uint8_t LETTERS[26][5] = {
     {0x07,0x08,0x70,0x08,0x07}, {0x61,0x51,0x49,0x45,0x43}
 };
 constexpr uint8_t COLON[5] = {0,0x36,0x36,0,0};
+constexpr uint8_t PERCENT[5] = {0x63,0x13,0x08,0x64,0x63};
 constexpr uint8_t BLANK[5] = {0,0,0,0,0};
 
 const uint8_t *oledGlyph(char character) {
@@ -99,7 +100,7 @@ const uint8_t *oledGlyph(char character) {
     if (character >= '0' && character <= '9') {
         return DIGITS[character - '0'];
     }
-    return character == ':' ? COLON : BLANK;
+    return character == '%' ? PERCENT : (character == ':' ? COLON : BLANK);
 }
 
 bool oledTransfer(uint8_t control, const uint8_t *data, size_t size) {
@@ -124,14 +125,7 @@ bool initializeOled() {
     return oledTransfer(0x00, commands, sizeof(commands));
 }
 
-bool drawOledRow(uint8_t page, const char *text) {
-    uint8_t pixels[128]{};
-    for (size_t col = 0; col + 5 < sizeof(pixels) && *text != '\0'; col += 6, ++text) {
-        const auto *glyph = oledGlyph(*text);
-        for (size_t i = 0; i < 5; ++i) {
-            pixels[col + i] = glyph[i];
-        }
-    }
+bool drawOledPage(uint8_t page, const uint8_t (&pixels)[128]) {
     const uint8_t address[] = {static_cast<uint8_t>(0xB0 | page), 0x00, 0x10};
     if (!oledTransfer(0x00, address, sizeof(address))) {
         return false;
@@ -145,11 +139,21 @@ bool drawOledRow(uint8_t page, const char *text) {
     return true;
 }
 
+bool drawOledRow(uint8_t page, const char *text) {
+    uint8_t pixels[128]{};
+    const size_t width = min(strlen(text), static_cast<size_t>(21)) * 6;
+    for (size_t col = (sizeof(pixels) - width) / 2;
+         col + 5 < sizeof(pixels) && *text != '\0'; col += 6, ++text) {
+        const auto *glyph = oledGlyph(*text);
+        for (size_t i = 0; i < 5; ++i) {
+            pixels[col + i] = glyph[i];
+        }
+    }
+    return drawOledPage(page, pixels);
+}
+
 void updateOled(bool force = false) {
     const unsigned long now = millis();
-    const uint8_t state = (wifiConnected ? 1 : 0) |
-                          (internetConnected ? 2 : 0) |
-                          (imuAvailable ? 4 : 0);
     if (force || now - lastOledProbe >= OLED_RETRY_INTERVAL_MS) {
         lastOledProbe = now;
         if (!probeOled()) {
@@ -169,24 +173,66 @@ void updateOled(bool force = false) {
             lastOledState = 0xFF;
         }
     }
-    if (!oledAvailable || state == lastOledState) {
+    if (!oledAvailable || lastOledState == 0) {
         return;
     }
-    char version[22];
-    snprintf(version, sizeof(version), "FIRMWARE V%u", static_cast<unsigned>(MOKART_OTA_VERSION));
-    const char *rows[] = {
-        "MOKART", version, "", wifiConnected ? "WIFI: CONNECTED" : "WIFI: OFFLINE",
-        internetConnected ? "INTERNET: OK" : "INTERNET: OFFLINE",
-        imuAvailable ? "IMU: OK" : "IMU: NOT READY", "", ""
-    };
+    char version[12]; // V + up to ten decimal digits + NUL.
+    snprintf(version, sizeof(version), "V%u", static_cast<unsigned>(MOKART_OTA_VERSION));
+    const size_t length = strlen(version);
+    const size_t scale = min(static_cast<size_t>(3), 128 / (length * 6));
+    const size_t left = (128 - length * 6 * scale) / 2;
+    const size_t top = (64 - 7 * scale) / 2;
     for (uint8_t page = 0; page < 8; ++page) {
-        if (!drawOledRow(page, rows[page])) {
+        uint8_t pixels[128]{};
+        for (size_t character = 0; character < length; ++character) {
+            const auto *glyph = oledGlyph(version[character]);
+            for (size_t x = 0; x < 5 * scale; ++x) {
+                for (uint8_t bit = 0; bit < 8; ++bit) {
+                    const size_t y = page * 8 + bit;
+                    if (y >= top && y < top + 7 * scale &&
+                        (glyph[x / scale] & (1U << ((y - top) / scale)))) {
+                        pixels[left + character * 6 * scale + x] |= 1U << bit;
+                    }
+                }
+            }
+        }
+        if (!drawOledPage(page, pixels)) {
             oledAvailable = false;
             Serial.println("OLED WRITE ERROR");
             return;
         }
     }
-    lastOledState = state;
+    lastOledState = 0;
+}
+
+// Called only for a newer, verified manifest; percent reflects bytes accepted
+// by Update.write. 100 is reserved for a successful digest and Update.end().
+void showOtaProgress(uint32_t version, uint8_t percent) {
+    if (!oledAvailable) {
+        return;
+    }
+    lastOledState = 0xFF; // Restore the normal screen if installation fails.
+    if (percent == 0) {
+        char title[22];
+        snprintf(title, sizeof(title), "UPDATE V%u", static_cast<unsigned>(version));
+        for (uint8_t page = 0; page < 8; ++page) {
+            if (!drawOledRow(page, page == 2 ? title : "")) {
+                oledAvailable = false;
+                return;
+            }
+        }
+    }
+    char status[16];
+    snprintf(status, sizeof(status), "%u%%", static_cast<unsigned>(percent));
+    uint8_t bar[128]{};
+    for (size_t col = 8; col < 120; ++col) {
+        const bool edge = col == 8 || col == 119;
+        const bool filled = col - 9 < (110U * percent) / 100U;
+        bar[col] = (edge || filled) ? 0xFF : 0x81;
+    }
+    if (!drawOledRow(4, status) || !drawOledPage(5, bar)) {
+        oledAvailable = false;
+    }
 }
 
 bool readImuRegisters(uint8_t address, uint8_t reg, uint8_t *buffer, size_t length) {
@@ -514,7 +560,7 @@ void loop() {
     if (wifiConnected && (!otaChecked || millis() - lastOtaCheck >= OTA_INTERVAL_MS) &&
         (!otaLocal.isEmpty() || (internetConnected && time(nullptr) >= 1700000000))) {
         const bool local = !otaLocal.isEmpty();
-        const uint32_t installed = checkForFirmware(local ? otaLocal : OTA_URL);
+        const uint32_t installed = checkForFirmware(local ? otaLocal : OTA_URL, showOtaProgress);
         otaChecked = true;
         lastOtaCheck = millis();
         if (installed != 0) {
@@ -522,6 +568,7 @@ void loop() {
                 preferences.remove("ota_local");
             }
             Serial.printf("OTA INSTALLED %u\n", static_cast<unsigned>(installed));
+            delay(600); // Keep 100% briefly visible before restarting.
             ESP.restart();
         }
     }

@@ -128,7 +128,7 @@ bool readManifest(const String &base, Manifest &manifest) {
            manifest.version > MOKART_OTA_VERSION;
 }
 
-bool installFirmware(const String &base, const Manifest &manifest) {
+bool installFirmware(const String &base, const Manifest &manifest, OtaProgress progress) {
     const auto *slot = esp_ota_get_next_update_partition(nullptr);
     if (slot == nullptr || manifest.size == 0 || manifest.size > slot->size) {
         Serial.println("OTA IMAGE DOES NOT FIT");
@@ -155,6 +155,8 @@ bool installFirmware(const String &base, const Manifest &manifest) {
     hash.begin();
     uint8_t buffer[1024];
     unsigned long remaining = manifest.size;
+    uint8_t lastPercent = 0;
+    if (progress) progress(manifest.version, 0);
     while (remaining > 0) {
         const size_t chunk = min(remaining, static_cast<unsigned long>(sizeof(buffer)));
         if (!readExact(*stream, buffer, chunk)) {
@@ -169,6 +171,11 @@ bool installFirmware(const String &base, const Manifest &manifest) {
         }
         hash.add(buffer, chunk);
         remaining -= chunk;
+        const uint8_t percent = min(99UL, (manifest.size - remaining) * 100UL / manifest.size);
+        if (progress && (percent >= lastPercent + 5 || (percent == 99 && lastPercent != 99))) {
+            progress(manifest.version, percent);
+            lastPercent = percent;
+        }
     }
     hash.calculate();
     if (hash.toString() != manifest.digest) {
@@ -180,17 +187,18 @@ bool installFirmware(const String &base, const Manifest &manifest) {
         Serial.printf("OTA FLASH END ERROR %u\n", Update.getError());
         return false;
     }
+    if (progress) progress(manifest.version, 100);
     return true;
 }
 }
 
-uint32_t checkForFirmware(const String &base) {
+uint32_t checkForFirmware(const String &base, OtaProgress progress) {
     Manifest manifest{};
     if (!readManifest(base, manifest)) {
         return 0;
     }
     Serial.printf("OTA DOWNLOADING %lu\n", manifest.version);
-    if (!installFirmware(base, manifest)) {
+    if (!installFirmware(base, manifest, progress)) {
         Serial.println("OTA INSTALL FAILED");
         return 0;
     }
