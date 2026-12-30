@@ -6,6 +6,7 @@
 #include <NetworkClientSecure.h>
 #include <time.h>
 #include "ota.h"
+#include "ota_boot_gate.h"
 
 namespace {
 constexpr uint8_t BLUE_LED = 2;
@@ -21,7 +22,6 @@ constexpr uint8_t OLED_ADDRESS = 0x3C;
 constexpr unsigned long OLED_RETRY_INTERVAL_MS = 5000;
 constexpr uint8_t IMU_WHO_AM_I = 0x75;
 constexpr uint8_t IMU_ACCEL_OUT = 0x3B;
-constexpr unsigned long OTA_INTERVAL_MS = 60000;
 constexpr unsigned long HOTSPOT_CHECK_INTERVAL_MS = 60000;
 constexpr char OTA_URL[] = "https://api-dev.mokart.fr/esp32-ota";
 constexpr char TELEMETRY_URL[] = "https://api-dev.mokart.fr/esp32-test/data";
@@ -54,8 +54,7 @@ unsigned long lastHotspotCheck = 0;
 unsigned long lastSend = 0;
 String accessKey;
 String otaLocal;
-unsigned long lastOtaCheck = 0;
-bool otaChecked = false;
+OtaBootGate otaBootGate;
 uint8_t imuAddress = 0;
 ImuSample imuSample{};
 bool imuAvailable = false;
@@ -495,10 +494,13 @@ void handleSerial() {
             field = 4;
         } else if (field == 4) {
             if (line.isEmpty() || (line.startsWith("https://") && !line.endsWith("/"))) {
-                otaLocal = line;
-                preferences.putString("ota_local", otaLocal);
-                otaChecked = false;
-                Serial.println("OTA LOCAL SAVED");
+                // Persist a new target for the next boot, not this session.
+                if (line.isEmpty()) {
+                    preferences.remove("ota_local");
+                } else {
+                    preferences.putString("ota_local", line);
+                }
+                Serial.println("OTA LOCAL SAVED FOR NEXT BOOT");
             } else {
                 Serial.println("OTA LOCAL ERROR");
             }
@@ -590,12 +592,12 @@ void loop() {
         lastSend = millis();
         sendTelemetry();
     }
-    if (wifiConnected && (!otaChecked || millis() - lastOtaCheck >= OTA_INTERVAL_MS) &&
-        (!otaLocal.isEmpty() || (internetConnected && time(nullptr) >= 1700000000))) {
+    const bool otaReady = wifiConnected && WiFi.status() == WL_CONNECTED &&
+                          time(nullptr) >= 1700000000 &&
+                          (!otaLocal.isEmpty() || internetConnected);
+    if (otaBootGate.consume(millis(), otaReady)) {
         const bool local = !otaLocal.isEmpty();
         const uint32_t installed = checkForFirmware(local ? otaLocal : OTA_URL, showOtaProgress);
-        otaChecked = true;
-        lastOtaCheck = millis();
         if (installed != 0) {
             if (local) {
                 preferences.remove("ota_local");

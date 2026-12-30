@@ -34,19 +34,16 @@ GitHub ne publie pas de firmware OTA.
    du manifeste est la version. Utiliser un numéro supérieur aux deux et au
    dernier numéro déjà distribué.
 2. Depuis le Mac qui détient la clé et le jeton locaux, lancer la commande
-   suivante. Ici, `9` est un exemple pour une carte en v6, v7 ou v8. Conserver chaque paquet numéroté dans `.ota/` et incrémenter la version à chaque firmware distribué.
+   suivante. Ici, `10` est un exemple pour une carte en V9. Conserver chaque paquet numéroté dans `.ota/` et incrémenter la version à chaque firmware distribué.
 
    ```bash
-   ESP32_OTA_PUBLISH_KEY="$(cat esp32/.ota/publish-token)" python3 esp32/tools/package_ota.py 9 --publish
+   ESP32_OTA_PUBLISH_KEY="$(cat esp32/.ota/publish-token)" python3 esp32/tools/package_ota.py 10 --publish
    ```
 
 3. Vérifier que la télémétrie revient après redémarrage et que
    `sample.firmware_version` correspond au numéro publié.
 
-La carte alimentée consulte le manifeste au démarrage dès que le réseau et
-l’horloge sont prêts, puis toutes les 60 secondes. Elle télécharge l’image si
-sa version est plus récente, vérifie la signature du manifeste et l’empreinte
-du binaire, écrit dans l’emplacement OTA libre, puis redémarre.
+Depuis V10, la carte consulte le manifeste **une seule fois par démarrage**, dès que le réseau et l’horloge sont prêts, pendant les 60 premières secondes. Elle ne cherche ni n’installe aucune nouvelle OTA en cours d’utilisation (même après une reconnexion Wi-Fi). Si le réseau n’est pas prêt, si le manifeste est indisponible ou si l’installation échoue, elle attend le prochain redémarrage. Si une version plus récente est annoncée au démarrage, elle vérifie la signature et l’empreinte, l’écrit dans l’emplacement OTA libre, puis redémarre.
 
 La **clé privée de signature** est `esp32/.ota/signing.pem`. Elle doit
 correspondre à la clé publique déjà installée sur la carte. Le **jeton de
@@ -63,12 +60,12 @@ manifeste peut répondre HTTP 204 tant qu’aucun paquet n’a été republié.
 ## OTA sur le réseau local
 
 1. Générer un paquet signé de version supérieure, par exemple
-   `python3 esp32/tools/package_ota.py 9` sans `--publish`.
-2. Servir uniquement le dossier `esp32/.ota/7` sur un hôte HTTPS accessible à la
+   `python3 esp32/tools/package_ota.py 10` sans `--publish`.
+2. Servir uniquement le dossier `esp32/.ota/10` sur un hôte HTTPS accessible à la
    carte, limité à celle-ci. Le nom doit correspondre au certificat, et sa
    chaîne doit être reconnue par le bundle de la carte. Prévoir l’accès NTP.
 3. Envoyer `OTA_LOCAL` puis l’URL de base HTTPS sur deux lignes via le port
-   série à 115 200 bauds. La configuration locale est effacée après installation.
+   série à 115 200 bauds. Elle prend effet au prochain démarrage et est effacée après installation.
    Une ligne vide après `OTA_LOCAL` rétablit aussi le canal HTTPS Mokart.
 
 ## Carte, Wi-Fi et diagnostic USB
