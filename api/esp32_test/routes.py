@@ -1,12 +1,13 @@
 import os
 import secrets
 from datetime import datetime, timezone
+from ipaddress import IPv4Address, IPv4Network
 from pathlib import Path
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from fastapi.responses import HTMLResponse
-from pydantic import AwareDatetime, BaseModel, Field, FiniteFloat
+from pydantic import AwareDatetime, BaseModel, Field, FiniteFloat, field_validator
 
 router = APIRouter(prefix="/esp32-test", tags=["ESP32 test"])
 
@@ -43,9 +44,19 @@ class Telemetry(BaseModel):
     uptime_s: int = Field(ge=0)
     imu: ImuSample | None = None
     firmware_version: int | None = Field(default=None, ge=1, le=4294967295)
+    hostname: str | None = Field(default=None, min_length=1, max_length=63, pattern=r"^[a-zA-Z0-9_.-]+$")
+    local_ip: IPv4Address | None = None
     oled_connected: bool | None = None
     # Exactly 1024 bytes of SSD1306 page data, lowercase hex. Legacy clients omit it.
     oled_frame: str | None = Field(default=None, min_length=2048, max_length=2048, pattern=r"^[0-9a-f]{2048}$")
+
+
+    @field_validator("local_ip")
+    @classmethod
+    def non_public_local_ip(cls, value: IPv4Address | None) -> IPv4Address | None:
+        # The monitor is publicly readable: never expose a global interface IP.
+        allowed = ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "169.254.0.0/16", "100.64.0.0/10")
+        return value if value is not None and any(value in IPv4Network(net) for net in allowed) else None
 
 
 @router.get("", response_class=HTMLResponse, dependencies=[Depends(enabled_key)])

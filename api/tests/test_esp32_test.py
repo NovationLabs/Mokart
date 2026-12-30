@@ -61,3 +61,25 @@ def test_oled_frame_round_trip_and_legacy_compatibility(monkeypatch):
                            json={**sample, "oled_connected": False, "oled_frame": None}).status_code == 200
         data = client.get("/esp32-test/data").json()["sample"]
         assert data["oled_connected"] is False and data["oled_frame"] is None
+
+
+
+def test_machine_identity_is_reported_by_device(monkeypatch):
+    monkeypatch.setenv("ESP32_TEST_KEY", "test-only-key")
+    app = FastAPI()
+    app.include_router(router)
+    sample = {"device_time": "2026-12-29T12:00:00Z", "rssi_dbm": -60, "uptime_s": 12,
+              "firmware_version": 11}
+    headers = {"Authorization": "Bearer test-only-key"}
+    with TestClient(app) as client:
+        assert client.post("/esp32-test/data", json=sample, headers=headers).status_code == 200
+        old = client.get("/esp32-test/data").json()["sample"]
+        assert old["hostname"] is None and old["local_ip"] is None
+        identity = {**sample, "hostname": "esp32-demo", "local_ip": "192.168.1.42"}
+        assert client.post("/esp32-test/data", json=identity, headers=headers).status_code == 200
+        new = client.get("/esp32-test/data").json()["sample"]
+        assert new["hostname"] == "esp32-demo" and new["local_ip"] == "192.168.1.42"
+        assert client.post("/esp32-test/data", json={**identity, "local_ip": "8.8.8.8"}, headers=headers).status_code == 200
+        assert client.get("/esp32-test/data").json()["sample"]["local_ip"] is None
+        assert client.post("/esp32-test/data", json={**identity, "hostname": "<script>"}, headers=headers).status_code == 422
+        assert client.post("/esp32-test/data", json={**identity, "local_ip": "invalid"}, headers=headers).status_code == 422

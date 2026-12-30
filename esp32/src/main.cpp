@@ -399,11 +399,34 @@ void sendTelemetry(bool duringOta) {
                  imuSample.ax, imuSample.ay, imuSample.az,
                  imuSample.gx, imuSample.gy, imuSample.gz, imuSample.temperature);
     }
-    static char payload[2500];
+    // Report the actual Wi-Fi hostname and interface IP; no MAC, SSID or WAN IP.
+    char hostnameJson[66] = "null";
+    const char *hostname = WiFi.getHostname();
+    if (hostname != nullptr) {
+        const size_t length = strnlen(hostname, 64);
+        bool valid = length > 0 && length < 64;
+        for (size_t i = 0; valid && i < length; ++i) {
+            const char c = hostname[i];
+            valid = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
+                    (c >= '0' && c <= '9') || c == '-' || c == '_' || c == '.';
+        }
+        if (valid) snprintf(hostnameJson, sizeof(hostnameJson), "\"%s\"", hostname);
+    }
+    const IPAddress ip = WiFi.localIP();
+    char ipJson[18] = "null";
+    // Publish only private, link-local or CGNAT interface addresses on the test page.
+    if (ip[0] == 10 || (ip[0] == 172 && ip[1] >= 16 && ip[1] <= 31) ||
+        (ip[0] == 192 && ip[1] == 168) || (ip[0] == 169 && ip[1] == 254) ||
+        (ip[0] == 100 && ip[1] >= 64 && ip[1] <= 127)) {
+        snprintf(ipJson, sizeof(ipJson), "\"%u.%u.%u.%u\"",
+                 static_cast<unsigned>(ip[0]), static_cast<unsigned>(ip[1]),
+                 static_cast<unsigned>(ip[2]), static_cast<unsigned>(ip[3]));
+    }
+    static char payload[2700];
     const int used = snprintf(payload, sizeof(payload),
-             "{\"device_time\":\"%s\",\"rssi_dbm\":%d,\"uptime_s\":%lu,\"firmware_version\":%u,\"imu\":%s,\"oled_connected\":%s,\"oled_frame\":",
+             "{\"device_time\":\"%s\",\"rssi_dbm\":%d,\"uptime_s\":%lu,\"firmware_version\":%u,\"imu\":%s,\"hostname\":%s,\"local_ip\":%s,\"oled_connected\":%s,\"oled_frame\":",
              timestamp, WiFi.RSSI(), millis() / 1000, static_cast<unsigned>(MOKART_OTA_VERSION),
-             imuJson, oledAvailable ? "true" : "false");
+             imuJson, hostnameJson, ipJson, oledAvailable ? "true" : "false");
     if (used < 0 || static_cast<size_t>(used) + 2052 >= sizeof(payload)) {
         return;
     }

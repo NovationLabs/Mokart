@@ -5,28 +5,75 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ESP32 | Mokart dev</title>
   <style>
-    body { font: 16px system-ui, sans-serif; max-width: 38rem; margin: 3rem auto; padding: 0 1rem; color: #1b2635; }
-    dl { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; padding: 1rem; background: #f0f4f7; }
+    :root {
+      color-scheme: light dark;
+      --bg: #f8fafb; --surface: #fff; --ink: #1b2635; --muted: #59687a;
+      --line: #dce3ea; --green: #16825a;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #171a1e; --surface: #20242a; --ink: #edf0f3; --muted: #aab3bf;
+        --line: #383e46; --green: #39c58c; }
+    }
+    * { box-sizing: border-box; }
+    body { font: 15px system-ui, sans-serif; color: var(--ink); background: var(--bg); margin: 0; }
+    main { max-width: 72rem; margin: 0 auto; padding: 2.5rem 1.25rem; }
+    h1 { font-size: 1.75rem; margin: 0 0 .5rem; letter-spacing: -.035em; }
+    h2 { margin: 0 0 1rem; font-size: 1rem; font-weight: 650; }
+    #status { margin: 0 0 1.5rem; color: var(--muted); }
     [hidden] { display: none !important; }
-    dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: bold; }
-    #status { margin: 1.5rem 0; }
-    .oled { margin: 1.5rem 0; padding: 1.25rem; border: 1px solid #d6dee6; border-radius: 12px; }
-    .oled h2 { margin: 0 0 0.5rem; font-size: 1rem; }
-    .oled p { margin: 0.75rem 0 0; color: #526173; font-size: 0.875rem; }
-    .oled canvas { display: block; width: min(100%, 320px); height: auto; margin: 1.25rem auto 0;
-      border: 8px solid #26313d; border-radius: 10px; box-sizing: border-box; background: #050b10; image-rendering: pixelated; }
+    .machine-panel, .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+    .machine-panel { margin-bottom: 1rem; overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    th, td { text-align: left; padding: 1rem 1.125rem; overflow-wrap: anywhere; }
+    th { text-transform: uppercase; font-size: .72rem; letter-spacing: .07em; color: var(--muted); font-weight: 650; }
+    td { border-top: 1px solid var(--line); vertical-align: top; font-weight: 560; }
+    td small { display: block; color: var(--muted); font-weight: 400; margin-top: .25rem; }
+    .mobile-label { display: none; }
+    .dot { display: inline-block; width: .58rem; height: .58rem; border-radius: 50%; margin-right: .4rem; background: var(--muted); }
+    .dot.online { background: var(--green); }
+    .detail-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; align-items: stretch; }
+    .panel { min-width: 0; padding: 1.25rem; }
+    .oled { display: flex; flex-direction: column; }
+    .oled p { margin: .75rem 0 0; color: var(--muted); font-size: .85rem; }
+    .oled canvas { display: block; width: min(100%, 360px); height: auto; margin: auto auto .75rem;
+      border: 8px solid #26313d; border-radius: 10px; background: #050b10; image-rendering: pixelated; }
+    dl { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: .75rem 1rem; margin: 0; }
+    dt { color: var(--muted); } dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 600; overflow-wrap: anywhere; }
+    @media (max-width: 650px) {
+      main { padding: 1.25rem .75rem; }
+      .detail-grid { grid-template-columns: minmax(0, 1fr); }
+      table, tbody, tr, td { display: block; }
+      thead { display: none; }
+      tbody tr { display: grid; grid-template-columns: 1fr 1fr; }
+      td { border: 0; padding: .75rem 1rem; }
+      .mobile-label { display: block; margin-bottom: .3rem; color: var(--muted); font-size: .7rem; text-transform: uppercase; }
+    }
   </style>
 </head>
 <body>
-  <h1>ESP32 · Mokart dev</h1>
+<main>
+  <h1>Machines · Mokart dev</h1>
   <p id="status" role="status">En attente de l’ESP32…</p>
-  <section class="oled" aria-labelledby="oled-title">
+  <section class="machine-panel" aria-label="Machine ESP32">
+    <table>
+      <thead><tr><th scope="col">Machine</th><th scope="col">Adresse IP locale</th><th scope="col">Version</th><th scope="col">Dernière connexion</th></tr></thead>
+      <tbody><tr>
+        <td><span class="mobile-label">Machine</span><span id="hostname">—</span><small>ESP32</small></td>
+        <td><span class="mobile-label">Adresse IP locale</span><span id="local-ip">—</span></td>
+        <td><span class="mobile-label">Version</span><span id="firmware">—</span></td>
+        <td><span class="mobile-label">Dernière connexion</span><span id="connection-dot" class="dot" aria-hidden="true"></span><span id="last-seen">En attente</span></td>
+      </tr></tbody>
+    </table>
+  </section>
+  <div class="detail-grid">
+  <section class="panel oled" aria-labelledby="oled-title">
     <h2 id="oled-title">Écran OLED · flux réel</h2>
     <canvas id="oled-display" width="128" height="64" role="img" aria-label="Dernière image reçue de l’écran OLED" hidden></canvas>
     <p id="oled-status" role="status">En attente d’une image transmise par l’ESP32.</p>
   </section>
+  <section class="panel" aria-labelledby="telemetry-title">
+  <h2 id="telemetry-title">Télémétrie</h2>
   <dl id="measurements" hidden>
-    <dt>Version du firmware</dt><dd id="firmware">—</dd>
     <dt>Heure ESP32</dt><dd id="clock">—</dd>
     <dt>Signal Wi-Fi</dt><dd id="signal">—</dd>
     <dt>Temps de fonctionnement</dt><dd id="uptime">—</dd>
@@ -36,6 +83,9 @@
     <dt>Rotation X / Y / Z (°/s)</dt><dd id="gyro">—</dd>
     <dt>Température IMU</dt><dd id="imu-temp">—</dd>
   </dl>
+  </section>
+  </div>
+</main>
   <script>
     const status = document.getElementById('status');
     const measurements = document.getElementById('measurements');
@@ -73,6 +123,15 @@
         : `Dernière image reçue il y a ${age} s · ESP32 hors ligne`;
     }
 
+    function renderMachine(sample, age) {
+      set('hostname', sample?.hostname || 'Nom non transmis');
+      set('local-ip', sample?.local_ip || '—');
+      set('firmware', Number.isInteger(sample?.firmware_version) ? `V${sample.firmware_version}` : '—');
+      const connected = !!sample && Number.isFinite(age) && age < 15;
+      document.getElementById('connection-dot').classList.toggle('online', connected);
+      set('last-seen', !sample ? 'En attente' : connected ? 'Connecté' : formatTime(sample.received_at));
+    }
+
     async function refresh() {
       try {
         const response = await fetch('/esp32-test/data', { cache: 'no-store' });
@@ -81,11 +140,12 @@
         measurements.hidden = !sample;
         if (!sample) {
           status.textContent = 'En attente de l’ESP32…';
+          renderMachine(null);
           renderOled(null);
         } else {
           const age = Math.max(0, Math.floor((Date.now() - Date.parse(sample.received_at)) / 1000));
           status.textContent = age < 15 ? `● ESP32 en ligne (${age} s)` : `○ ESP32 hors ligne (${age} s)`;
-          set('firmware', Number.isInteger(sample.firmware_version) ? `V${sample.firmware_version}` : '—');
+          renderMachine(sample, age);
           renderOled(sample, age);
           set('clock', formatTime(sample.device_time));
           set('signal', `${sample.rssi_dbm} dBm`);
@@ -101,6 +161,8 @@
       } catch {
         status.textContent = 'API indisponible.';
         measurements.hidden = true;
+        renderMachine(null);
+        set('last-seen', 'API indisponible');
         renderOled(null);
       }
       setTimeout(refresh, 1000);
