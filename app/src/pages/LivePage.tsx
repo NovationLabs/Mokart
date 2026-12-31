@@ -43,7 +43,7 @@ function simGForce(t: number): { gx: number; gy: number } {
 
 function simDelta(lap: number, t: number): number {
   if (lap < 1) return 0;
-  return parseFloat((Math.sin(t * 0.3) * 0.5 - 0.15).toFixed(3));
+  return Number.parseFloat((Math.sin(t * 0.3) * 0.5 - 0.15).toFixed(3));
 }
 
 // ─── Sub-components ──────────────────────────────────────────────────────────
