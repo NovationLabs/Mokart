@@ -211,7 +211,7 @@ const SimulationPage: React.FC = () => {
         setLoadingCircuits(false);
       }
     };
-    fetchCircuits();
+    void fetchCircuits();
   }, []);
 
   // Reset data when the circuit or the trajectory selection changes
