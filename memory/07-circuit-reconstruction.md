@@ -13,7 +13,7 @@
 
 ## Sorties
 
-- **CSV format HELP** (`circuit_reconstructed.csv`) : 3 sections `# trajectoire` / `# bordure_exterieure` / `# bordure_interieure`, chacune `index,x,y`. Réutilisable avec `HELP/point_editor.py`.
+- **CSV** (`circuit_reconstructed.csv`) : 3 sections `# trajectoire` / `# bordure_exterieure` / `# bordure_interieure`, chacune `index,x,y`.
 - **SVG preview** (`circuit_reconstructed.svg`) : bordures rouge/cyan, centerline verte pointillée, point de départ (flip Y = nord en haut).
 - **SQL** (`--emit-sql`) : `DELETE` du circuit homonyme puis `INSERT` dans `circuits` + `circuit_boundaries` (left/right) + `optimal_trajectories` (la centerline sert de trajectoire de départ, que l'algo scipy peut recalculer).
 - Sur stderr : nombre de tours détectés/retenus, origine `(lat,lon)`, `circuit_id`.

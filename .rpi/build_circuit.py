@@ -10,8 +10,7 @@ normal (± demi-largeur de piste).
 Stdlib pure (aucune dépendance) — tourne sur le RPi comme sur un poste.
 
 Sorties :
-  - CSV format HELP (trajectoire / bordure_exterieure / bordure_interieure),
-    réutilisable avec HELP/point_editor.py
+  - CSV en 3 sections (trajectoire / bordure_exterieure / bordure_interieure)
   - preview SVG
   - SQL (--emit-sql) à injecter en base : circuits + circuit_boundaries
 
@@ -249,7 +248,7 @@ def main():
     p.add_argument("--points", type=int, default=200, help="Nb de points de la centerline")
     p.add_argument("--width", type=float, default=8.0, help="Largeur de piste (m) pour les bordures")
     p.add_argument("--min-lap-ratio", type=float, default=0.6, help="Rejette les tours < ratio×médiane")
-    p.add_argument("--out-csv", default=None, help="Chemin CSV de sortie (format HELP)")
+    p.add_argument("--out-csv", default=None, help="Chemin CSV de sortie (3 sections)")
     p.add_argument("--out-svg", default=None, help="Chemin SVG preview")
     p.add_argument("--circuit-id", default=None, help="UUID circuit (défaut: généré)")
     p.add_argument("--emit-sql", action="store_true", help="Écrit le SQL sur stdout")

@@ -6,7 +6,6 @@ reviews:
     - "!rpi/**"
     - "!ai-front/**"
     - "!ai-backend/**"
-    - "!HELP/**"
     - "!**/*.md"
     - "!**/*.lock"
     - "!**/package-lock.json"
