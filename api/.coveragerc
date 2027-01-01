@@ -13,10 +13,6 @@ include =
     .rpi/cli_paths.py
     .rpi/build_circuit.py
     .rpi/ingest_session.py
-    HELP/cli_paths.py
-    HELP/point_editor.py
-    HELP/visualize_gnss_circuit_2d.py
-    HELP/wkt_to_gpsvisualizer.py
 
 [xml]
 output = api/coverage.xml

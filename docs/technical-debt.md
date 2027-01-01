@@ -6,7 +6,7 @@ Audit de `dev` au commit `a7f3061`, fondé sur les routes FastAPI, le schéma Po
 
 Le chemin critique est l’acquisition GNSS/IMU, l’import ou l’écriture des points associés à une session dans PostgreSQL, puis leur consultation par le pilote dans le tableau de bord ou leur replay sur le HUD. L’authentification et le cloisonnement des sessions conditionnent les lectures privées. La santé PostgreSQL, les sauvegardes et la restauration conditionnent la continuité du parcours.
 
-Avant la V1, `data_test/` fournissait des jeux de données et des scripts et `HELP/test dashboard pilote/` des prototypes HTML. Les workflows Docker contrôlaient les builds, la disponibilité de la stack de production locale et une option de `pg_restore`. Le dépôt ne versionnait ni suite applicative automatisée ni génération de couverture. La première suite couvre l’API avec le vrai schéma PostgreSQL et un cas de calcul HUD. Lors du premier passage, elle a reproduit un échec de sérialisation de l’UUID après l’écriture d’un point, corrigé et couvert par le scénario d’intégration.
+Avant la V1, `data_test/` fournissait des jeux de données et des scripts et `HELP/test dashboard pilote/` (supprimé depuis) des prototypes HTML. Les workflows Docker contrôlaient les builds, la disponibilité de la stack de production locale et une option de `pg_restore`. Le dépôt ne versionnait ni suite applicative automatisée ni génération de couverture. La première suite couvre l’API avec le vrai schéma PostgreSQL et un cas de calcul HUD. Lors du premier passage, elle a reproduit un échec de sérialisation de l’UUID après l’écriture d’un point, corrigé et couvert par le scénario d’intégration.
 
 ## Registre des travaux ouverts
 

@@ -8,8 +8,6 @@ from subprocess import CompletedProcess
 import pytest
 
 from esp32.tools import package_ota
-from HELP.cli_paths import data_path as helper_path
-from HELP.wkt_to_gpsvisualizer import load_wkt_lonlat, write_gpsvis
 from security.grc.mokart_grc import report_path
 
 RPI_DIR = Path(__file__).resolve().parents[2] / ".rpi"
@@ -30,7 +28,7 @@ def load_rpi(name):
 data_path = load_rpi("cli_paths").data_path
 
 
-@pytest.mark.parametrize("validate", [data_path, helper_path, report_path])
+@pytest.mark.parametrize("validate", [data_path, report_path])
 def test_file_boundary(tmp_path, monkeypatch, validate):
     work = tmp_path / "work"
     work.mkdir()
@@ -50,17 +48,6 @@ def test_runner_reports(tmp_path, monkeypatch):
         report_path(report, (".md",))
     with pytest.raises(ValueError):
         report_path(report, (".json",), output=True)
-
-
-def test_convert_circuit(tmp_path, monkeypatch):
-    monkeypatch.chdir(tmp_path)
-    Path("track.csv").write_text("geometry\nPOLYGON ((2.5 48.5))\n")
-    points = load_wkt_lonlat("track.csv")
-    write_gpsvis("out/gps.csv", points)
-    assert Path("out/gps.csv").read_text().splitlines() == ["latitude,longitude", "48.5,2.5"]
-    with pytest.raises(ValueError):
-        write_gpsvis("other/file.py", points)
-    assert not Path("other").exists()
 
 
 def make_signing_fixture(project, signer="owner"):
@@ -224,13 +211,6 @@ def test_reconstruct_and_ingest_telemetry(tmp_path, monkeypatch):
     assert ingest_session.load_imu("imu.csv")[0]["ax"] == 0.2
 
 
-def test_historical_circuit_path(tmp_path, monkeypatch):
-    monkeypatch.setenv("HOME", str(tmp_path))
-    assert helper_path(tmp_path / "circuit_in_1.csv") == tmp_path / "circuit_in_1.csv"
-    with pytest.raises(ValueError):
-        helper_path(tmp_path / "other.csv")
-
-
 def test_circuit_rejects_directory_globs(monkeypatch):
     build_circuit = load_rpi("build_circuit")
 
@@ -274,42 +254,12 @@ def test_circuit_allows_glob_characters_in_working_directory(tmp_path, monkeypat
     assert "# trajectoire" in Path("circuit_reconstructed.csv").read_text()
 
 
-@pytest.mark.parametrize("module", ["build_circuit", "ingest_session", "visualize_gnss_circuit_2d"])
+@pytest.mark.parametrize("module", ["build_circuit", "ingest_session"])
 def test_standalone_csv_validation(module, monkeypatch):
     import runpy
 
-    folder = Path(__file__).resolve().parents[2] / ("HELP" if module.startswith("visualize") else ".rpi")
-    monkeypatch.syspath_prepend(str(folder))
+    monkeypatch.syspath_prepend(str(RPI_DIR))
     monkeypatch.delitem(sys.modules, "cli_paths", raising=False)
-    monkeypatch.setitem(sys.modules, "pygame", object())
-    script = runpy.run_path(str(folder / f"{module}.py"))
+    script = runpy.run_path(str(RPI_DIR / f"{module}.py"))
     with pytest.raises(ValueError, match="Expected a .csv file"):
         script["data_path"]("track.txt")
-
-
-@pytest.mark.parametrize("script", ["point_editor", "wkt_to_gpsvisualizer"])
-def test_missing_cli_input(script, tmp_path, monkeypatch, capsys):
-    import runpy
-
-    folder = Path(__file__).resolve().parents[2] / "HELP"
-    monkeypatch.chdir(tmp_path)
-    monkeypatch.syspath_prepend(str(folder))
-    monkeypatch.delitem(sys.modules, "cli_paths", raising=False)
-    monkeypatch.setitem(sys.modules, "tkinter", object())
-    monkeypatch.setattr(sys, "argv", [script, "missing.csv"])
-    with pytest.raises(SystemExit) as exc:
-        runpy.run_path(str(folder / f"{script}.py"), run_name="__main__")
-    assert "Fichier introuvable: missing.csv" in capsys.readouterr().out + str(exc.value)
-
-
-def test_gui_csv_inputs(tmp_path, monkeypatch):
-    monkeypatch.chdir(tmp_path)
-    monkeypatch.setitem(sys.modules, "pygame", object())
-    monkeypatch.setitem(sys.modules, "tkinter", object())
-    from HELP import point_editor, visualize_gnss_circuit_2d
-
-    Path("track.csv").write_text("lat,lon\n48,2\nbad,3\n")
-    assert visualize_gnss_circuit_2d.load_gnss("track.csv") == [(2, 48)]
-    assert point_editor.data_path("track.csv") == tmp_path / "track.csv"
-    with pytest.raises(ValueError, match="Expected a .csv file"):
-        data_path("track.txt")

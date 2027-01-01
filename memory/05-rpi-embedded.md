@@ -35,22 +35,12 @@ Traces GPS + IMU d'une session réelle à **SpeedKart Hyères** (19/07/2026, 10 
 | `gnss_20260719_141853.csv` | ~4169 | `heure,timestamp,lat,lon,alt_m,quality,nb_sats,hdop,speed_kmh,heading_deg` |
 | `gnss_20260719_160951.csv` | ~8395 | idem |
 | `imu_20260719_141915.csv` | ~5200 | `heure,timestamp,ax(g),ay(g),az(g),gx(deg/s),gy(deg/s),gz(deg/s),roll(deg),pitch(deg),yaw(deg)` |
-| `circuit_reconstructed.csv` / `.svg` | — | Sortie de `build_circuit.py` (format HELP : trajectoire / bordure_exterieure / bordure_interieure) |
+| `circuit_reconstructed.csv` / `.svg` | — | Sortie de `build_circuit.py` (3 sections : trajectoire / bordure_exterieure / bordure_interieure) |
 
 Notes factuelles :
 - L'IMU se synchronise au GNSS via la colonne **`heure`** (HH:MM:SS.mmm) — c'est ce que fait `ingest_session.py`.
 - Dans ces traces, **`quality = 1`** (fix GPS standard), pas 4 (RTK Fixed). L'accéléro est en **g**, le gyro en **deg/s**. Les toutes premières lignes IMU sont à `0.0000` (échauffement).
 - Track réel ~350×150 m, périmètre ~583 m. Origine de projection utilisée : **`43.4046596, 6.0123885`**.
-
-## Outillage circuits (`HELP/`)
-
-Chaîne pour dessiner/éditer des circuits manuellement (indépendante de `build_circuit.py`) :
-
-- `debug_points.py` : dessin du circuit à la souris → CSV 3 sections (trajectoire / bordure_ext / bordure_int).
-- `point_editor.py` : édition fine du CSV.
-- `integrate_circuit.py` : CSV → `INSERT` dans `api/init.sql`.
-- `visualize_points.py` : vérification via l'API.
-- `circuit_week.csv`, `circuit_weekend.csv` et `circuit_20260304_114744.csv` : jeux de points. `keybinds.md` : raccourcis. `test dashboard pilote/` : maquettes HTML.
 
 ## Contrôle de flux (résumé)
 

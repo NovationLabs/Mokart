@@ -5,7 +5,7 @@ cd "$RACINE"
 
 installer_trivy
 
-options=(config --quiet --skip-dirs "**/node_modules" --skip-dirs HELP --skip-dirs data_test)
+options=(config --quiet --skip-dirs "**/node_modules" --skip-dirs data_test)
 resume "### Conteneurs et configuration" ""
 
 trivy "${options[@]}" --severity HIGH,CRITICAL --exit-code 0 . || true
